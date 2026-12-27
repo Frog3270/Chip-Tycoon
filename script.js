@@ -1,13 +1,15 @@
-/* script.js — Chip Tycoon 98: фиксированный экран без прокрутки, Win98, гул фермы, RU/EN. */
+/* script.js — CHIP TYCOON · индустриальный цех.
+   Единый интерфейс ПК/телефон, ландшафтный фуллскрин, гул фермы, RU/EN. */
 'use strict';
 
 /* ==================== I18N ==================== */
 const I18N={
 ru:{
-  appTitle:'Chip Tycoon 98 — симулятор чипмейкера',logoSmall:'Silicon Foundry · рев. C · 1998',
-  langTitle:'Switch to English',fsIn:'Полный экран (F)',fsOut:'Выйти из полного экрана (F)',muteOn:'Звук: включён',muteOff:'Звук: выключен',
+  appTitle:'CHIP TYCOON — цех №7',logoSmall:'Цех №7 · линия CT-100 · смена B',
+  langTitle:'Switch to English',fsIn:'Полный экран — горизонтально (F)',fsOut:'Выйти из полного экрана (F)',muteOn:'Звук: включён',muteOff:'Звук: выключен',
+  rotate:'Поверните телефон горизонтально',
   tabs:{crystal:'Кристалл',upgrades:'Апгрейды',test:'Тест',awards:'Награды'},
-  win:{die:'Кристалл CT-100',chip:'Панель чипа',dock:'Фабрика'},
+  win:{die:'Пост сборки CT-100',chip:'Пульт чипа',dock:'Цеховой журнал'},
   cap:{min:'Свернуть',max:'Развернуть',close:'Закрыть'},
   stat:{bal:'баланс SIC',inc:'доход/с'},
   statTitle:{bal:'Баланс крипты SiCoin (◈)',hash:'Хешрейт = ядра × эфф.частота × (1+ПС×0.01) × 0.08 × тензор-буст',inc:'Доход = хешрейт × курс SiCoin',temp:'Температура кристалла. 100°C — сгорание'},
@@ -16,8 +18,8 @@ ru:{
   u:{mhz:'МГц',gb:'ГБ',mb:'МБ',gbs:'ГБ/с',cs:'°C/с',w:'Вт',nm:'нм',v:'В',pcs:'шт'},
   time:{h:'ч',m:'м',s:'с'},
   die:{demolish:'🗑',clear:'✕',clearArm:'Точно? +{n}',demolishTitle:'Режим сноса: клик по блоку удаляет его (+50% возврат)',clearTitle:'Убрать все блоки с возвратом 50%',gridTitle:'Тяните блок из палитры. ПКМ по блоку — удалить. Перетаскивание — перенос.'},
-  pal:{title:'Блоки · 8 типов'},
-  burn:{title:'💀 Чип сгорел!',text:'Блоки уничтожены. Соберите новый или восстановите прежний.',repair:'🔧 Ремонт за {n} ◈',repairTitle:'Восстановить блоки (разгон сбросится)',repairPoor:'Не хватает ◈ — соберите чип с нуля'},
+  pal:{title:'Склад блоков · 8 типов'},
+  burn:{title:'💀 Авария: чип сгорел',text:'Блоки уничтожены. Соберите новый или восстановите прежний.',repair:'🔧 Ремонт за {n} ◈',repairTitle:'Восстановить блоки (разгон сбросится)',repairPoor:'Не хватает ◈ — соберите чип с нуля'},
   warn:{vram:'⚠ VRAM не работает: нужен контроллер памяти.',cores:'Разместите ядра, чтобы майнить и тестировать.',crit:'🔥 Критический нагрев! Выключите нагрузку или улучшите охлаждение.',hot:'🟠 Троттлинг −15%: чипу жарко. Охлаждение или андервольт помогут.'},
   chip:{power:'⚡ Питание',cool:'❄ Охлаждение',coolNone:'не куплено',coolOn:'включено',coolOff:'выключено',mine:'⛏ Майнинг',test:'▶ Тест',testRun:'⏹ Тест идёт',
     freq:'Частота',volt:'Напряжение',base:'база',max:'макс',limit:'лимит',at:'при',undervolt:'0.85 В — андервольт',pll:'PLL+{n}',
@@ -28,32 +30,33 @@ ru:{
     boostTitle:'Тензорные блоки ускоряют хешрейт, ROP — FPS',spreadTitle:'Теплораспределители снижают нагрев всего чипа',hashTitle:'Хешрейт = ядра × эфф.МГц × (1+ПС×0.01) × 0.08 × (1+0.12×тензоры)'},
   up:{max:'МАКС',lvl:'Ур.'},
   cools:['Нет','Воздух','Радиатор','Жидкость','Азот'],
-  stats:{mined:'Добыто',placed:'Блоков',burns:'Сгораний',repairs:'Ремонтов',time:'В работе'},
+  stats:{mined:'Добыто',placed:'Блоков',burns:'Аварий',repairs:'Ремонтов',time:'В работе'},
   test:{frame:'кадр {ms} мс',frameNone:'кадр —',actual:'факт {n} к/с',stop:'⏹',stopTitle:'Остановить тест',faces:'Грани',trails:'Шлейф',rot:'Вращ.',shot:'📷',shotTitle:'Сохранить кадр в PNG',
     facesTitle:'Полупрозрачные грани куба',trailsTitle:'Шлейф подчёркивает низкий FPS',rotTitle:'Скорость вращения (только визуал)',formulaTitle:'FPS считается из параметров чипа, а не из железа вашего компьютера',
     formula:'FPS = min(60, {c}×{f}МГц×({v}ГБ+{k}×0.1)×{K}×{m}) = {r}',throttled:' · троттлинг ×{k}',
-    ovBurn:'💀 Чип сгорел. Отремонтируйте его на кристалле.',ovPower:'Чип выключен — тест недоступен.',ovCores:'Нет ядер — рендерить нечем.',ovStop:'Тест остановлен. Куб вращается с честным FPS от параметров чипа.',ovMem:'0 FPS: нет видеопамяти. Поставьте VRAM (+контроллер) или кэш.',
-    actCrystal:'К кристаллу',actPower:'⚡ Включить и тест',actStart:'▶ Запустить тест',hudBit:'CT-100 · 1280×800 · 32 бит',hudStop:'— рендер остановлен —',hudThr:'ТРОТТЛИНГ ×{k}'},
+    ovBurn:'💀 Чип сгорел. Отремонтируйте его на посту сборки.',ovPower:'Чип выключен — тест недоступен.',ovCores:'Нет ядер — рендерить нечем.',ovStop:'Тест остановлен. Куб вращается с честным FPS от параметров чипа.',ovMem:'0 FPS: нет видеопамяти. Поставьте VRAM (+контроллер) или кэш.',
+    actCrystal:'К посту сборки',actPower:'⚡ Включить и тест',actStart:'▶ Запустить тест',hudBit:'CT-100 · 1280×800 · 32 бит',hudStop:'— рендер остановлен —',hudThr:'ТРОТТЛИНГ ×{k}'},
   task:{power:'Пит.',cool:'Охл.',mine:'Майн',test:'Тест',trayTitle:'Температура кристалла'},
-  sys:{title:'Система',ok:'OK',reset:'Новая игра…',resetArm:'Точно сбросить всё?',
-    body:'<b>Chip Tycoon 98</b> · версия 3.0<br>Симулятор чипмейкера: 8 типов блоков, майнинг, разгон и честный FPS.<br><br>Ваш чип: {cores} ядер · {mhz} МГц · {nm} нм · {blocks} блоков<br>Добыто: {mined} ◈ · сгораний: {burns}<br>Чистые HTML/CSS/JS · без библиотек<br>Системные ресурсы: 98% свободно'},
-  off:{title:'⛏ Оффлайн-майнинг',text:'Пока вас не было (<b>{time}</b>), чип продолжал майнить.',note:'Хешрейт {hash} MH/s · курс {rate} ◈/MH·с',cap:'Учтён лимит 8 часов. ',ok:'Отлично'},
-  foot:{keys:'P питание · M майнинг · T тест · O охлаждение · D снос · F экран · L язык · Esc отмена',saved:'💾 сохранено',note:'прогресс хранится локально · v3.0 · без зависимостей'},
-  toast:{welcome:'👋 Добро пожаловать на фабрику! Включите питание, запустите майнинг — и следите за температурой.',
-    grant:'🏭 Фабрика выдала грант: 15 ◈. Соберите новый чип!',noMoneyRepair:'Не хватает ◈ на ремонт. Соберите чип с нуля.',
-    repaired:'🔧 Чип восстановлен! Разгон сброшен к базовым значениям.',newDie:'🌱 Новый кристалл заложен. Удачи, чипмейкер!',
-    removed:'♻ {name} удалён: +{n} ◈',noCores:'Нет ядер — нагрузка остановлена.',
+  sys:{title:'Щит управления',ok:'Принято',reset:'Новая смена…',resetArm:'Точно сбросить всё?',
+    body:'<b>CHIP TYCOON</b> · цех №7 · ревизия 5.0<br>Симулятор чипмейкера: 8 типов блоков, майнинг, разгон и честный FPS.<br><br>Ваш чип: {cores} ядер · {mhz} МГц · {nm} нм · {blocks} блоков<br>Добыто: {mined} ◈ · аварий: {burns}<br>Чистые HTML/CSS/JS · без библиотек<br>Вентиляция цеха: в норме'},
+  off:{title:'⛏ Ночная смена',text:'Пока вас не было (<b>{time}</b>), цех продолжал майнить.',note:'Хешрейт {hash} MH/s · курс {rate} ◈/MH·с',cap:'Учтён лимит 8 часов. ',ok:'Принято'},
+  foot:{keys:'P питание · M майнинг · T тест · O охлаждение · D снос · F экран · L язык · Esc отмена',saved:'💾 журнал записан',note:'данные смены хранятся локально · рев. 5.0 · без зависимостей'},
+  toast:{welcome:'👋 Смена началась. Включите питание, запустите майнинг — и следите за температурой.',
+    land:'↻ Цех работает в горизонтальном режиме.',
+    grant:'🏭 Касса цеха выдала грант: 15 ◈. Соберите новый чип!',noMoneyRepair:'Не хватает ◈ на ремонт. Соберите чип с нуля.',
+    repaired:'🔧 Чип восстановлен! Разгон сброшен к базовым значениям.',newDie:'🌱 Новый кристалл заложен. Удачной смены!',
+    removed:'♻ {name} снят: +{n} ◈',noCores:'Нет ядер — нагрузка остановлена.',
     warm:'🟡 Тепло: 70°C+. Впереди троттлинг.',hot:'🟠 Троттлинг: доход и FPS −15%. Снизьте частоту/напряжение или улучшите охлаждение!',
     crit:'🔴 КРИТИЧЕСКИЙ НАГРЕВ! 100°C — чип сгорит. Срочно выключите нагрузку!',burned:'💀 Чип сгорел при 100°C! Блоки уничтожены.',
-    coolBought:'❄ Охлаждение куплено и включено!',upgraded:'{icon} {name}: уровень {lvl}',ach:'🏆 Достижение «{name}»! +{n} ◈',
-    soundOn:'🔊 Звук включён',soundOff:'🔇 Звук выключен',pseudoFs:'⛶ Режим максимального экрана: браузер не поддерживает настоящий полный экран.',
-    noSave:'⚠ Сохранение недоступно — прогресс только до закрытия вкладки.',corrupt:'Сохранение повреждено — начата новая игра.',
-    reset:'🏭 Фабрика сброшена. Новая игра!',shot:'📷 Скриншот сохранён.',shotFail:'Не удалось сохранить скриншот.',
+    coolBought:'❄ Охлаждение куплено и включено!',upgraded:'{icon} {name}: уровень {lvl}',ach:'🏆 Награда «{name}»! +{n} ◈',
+    soundOn:'🔊 Звук цеха включён',soundOff:'🔇 Звук цеха выключен',pseudoFs:'⛶ Полный экран недоступен — цех развёрнут горизонтально на весь экран.',
+    noSave:'⚠ Журнал недоступен — данные только до закрытия вкладки.',corrupt:'Журнал повреждён — начата новая смена.',
+    reset:'🏭 Цех сброшен. Новая смена!',shot:'📷 Кадр сохранён.',shotFail:'Не удалось сохранить кадр.',
     noMoneyBlock:'Не хватает ◈ для покупки блока.',occupied:'Здесь нельзя разместить блок.',returned:'Здесь занято — блок вернулся на место.',
     noMoney:'Не хватает ◈.',noMoneyUp:'Не хватает ◈ на этот апгрейд.',coolFirst:'Сначала купите охлаждение в апгрейдах.',
     powerFirst:'Сначала включите питание чипа.',needCore:'Нужно хотя бы одно ядро на кристалле.',burnedPower:'Чип сгорел — отремонтируйте или соберите новый.',
-    placeFirst:'Сначала разместите блоки на кристалле.',cleared:'♻ Кристалл очищен: +{n} ◈',armed:'{name}: {desc}. Кликайте по кристаллу · ПКМ/Esc — отмена',lang:'🌐 Язык: русский'},
-  tip:{price:'цена {n} ◈',onDie:'на кристалле {n} шт',del:'ПКМ — удалить (+{n} ◈)',drag:'тяните — перенос',palHint:'тяните на кристалл или кликните и ставьте кликами',upMax:'МАКС'},
+    placeFirst:'Сначала разместите блоки на кристалле.',cleared:'♻ Пост очищен: +{n} ◈',armed:'{name}: {desc}. Кликайте по кристаллу · ПКМ/Esc — отмена',lang:'🌐 Язык: русский'},
+  tip:{price:'цена {n} ◈',onDie:'на кристалле {n} шт',del:'ПКМ — снять (+{n} ◈)',drag:'тяните — перенос',palHint:'тяните на кристалл или кликните и ставьте кликами',upMax:'МАКС'},
   blocks:{
     core:{name:'Ядро',short:'Ядро',eff:'+1 ядро',desc:'+1 ядро',info:'Вычислительное ядро — главная рабочая сила чипа. Умножает и хешрейт, и FPS. Больше ядер = больше доход и кадры, но и больше тепла.'},
     vram:{name:'VRAM',short:'VRAM',eff:'+2 ГБ',desc:'+2 ГБ видеопамяти',info:'Видеопамять хранит данные для рендера: +2 ГБ к формуле FPS. Не работает без хотя бы одного контроллера памяти.'},
@@ -66,17 +69,18 @@ ru:{
   ups:{freq:{name:'Тактовая частота',desc:'+50 МГц к базовой частоте'},proc:{name:'Техпроцесс',desc:'Тоньше узел — холоднее и быстрее',next:'−тепло, +{n} МГц'},
     cool:{name:'Охлаждение',desc:'Отвод тепла под нагрузкой'},volt:{name:'Лимит напряжения',desc:'Выше лимит — выше разгон (и жар)'},
     dCore:{name:'Скидка на ядра',desc:'−8% к цене блока «Ядро»'},dVram:{name:'Скидка на VRAM',desc:'−8% к цене блока VRAM'}},
-  achs:{power:{name:'Первый запуск',desc:'Включить питание'},trick:{name:'Ручеёк монет',desc:'Доход 1 ◈/с'},cool:{name:'Холодный расчёт',desc:'Купить охлаждение'},
+  achs:{power:{name:'Первый пуск',desc:'Включить питание'},trick:{name:'Ручеёк монет',desc:'Доход 1 ◈/с'},cool:{name:'Холодный расчёт',desc:'Купить охлаждение'},
     core8:{name:'Многоядерность',desc:'8 ядер'},p14:{name:'Тонкая плёнка',desc:'14 нм'},fps60:{name:'Полный кадр',desc:'60 FPS в тесте'},
     all8:{name:'Полный набор',desc:'Все 8 типов блоков'},tens6:{name:'Тензорная ферма',desc:'6 тензорных блоков'},
-    core24:{name:'Кремниевая фабрика',desc:'24 ядра'},h1k:{name:'Криптоферма',desc:'1000 MH/s'},p5:{name:'Пять нанометров',desc:'5 нм'},
-    nitro:{name:'Азотный монстр',desc:'Азотное охлаждение'},phnx:{name:'Феникс',desc:'Отремонтировать чип'},lesson:{name:'Урок термодинамики',desc:'Первое сгорание'}}
+    core24:{name:'Кремниевый цех',desc:'24 ядра'},h1k:{name:'Криптоферма',desc:'1000 MH/s'},p5:{name:'Пять нанометров',desc:'5 нм'},
+    nitro:{name:'Азотный монстр',desc:'Азотное охлаждение'},phnx:{name:'Феникс',desc:'Отремонтировать чип'},lesson:{name:'Урок термодинамики',desc:'Первая авария'}}
 },
 en:{
-  appTitle:'Chip Tycoon 98 — chipmaker simulator',logoSmall:'Silicon Foundry · rev. C · 1998',
-  langTitle:'Переключить на русский',fsIn:'Fullscreen (F)',fsOut:'Exit fullscreen (F)',muteOn:'Sound: on',muteOff:'Sound: off',
+  appTitle:'CHIP TYCOON — shop floor 7',logoSmall:'Shop 7 · line CT-100 · shift B',
+  langTitle:'Переключить на русский',fsIn:'Fullscreen — landscape (F)',fsOut:'Exit fullscreen (F)',muteOn:'Sound: on',muteOff:'Sound: off',
+  rotate:'Rotate your phone to landscape',
   tabs:{crystal:'Die',upgrades:'Upgrades',test:'Test',awards:'Awards'},
-  win:{die:'Die CT-100',chip:'Chip panel',dock:'Factory'},
+  win:{die:'Assembly station CT-100',chip:'Chip console',dock:'Shop log'},
   cap:{min:'Minimize',max:'Maximize',close:'Close'},
   stat:{bal:'SIC balance',inc:'income/s'},
   statTitle:{bal:'SiCoin balance (◈)',hash:'Hashrate = cores × eff.clock × (1+BW×0.01) × 0.08 × tensor boost',inc:'Income = hashrate × SiCoin rate',temp:'Die temperature. 100°C = burnout'},
@@ -85,8 +89,8 @@ en:{
   u:{mhz:'MHz',gb:'GB',mb:'MB',gbs:'GB/s',cs:'°C/s',w:'W',nm:'nm',v:'V',pcs:'pcs'},
   time:{h:'h',m:'m',s:'s'},
   die:{demolish:'🗑',clear:'✕',clearArm:'Sure? +{n}',demolishTitle:'Demolish mode: click a block to remove (+50% refund)',clearTitle:'Remove all blocks with 50% refund',gridTitle:'Drag a block from the palette. Right-click removes. Drag to move.'},
-  pal:{title:'Blocks · 8 types'},
-  burn:{title:'💀 Chip burned out!',text:'All blocks destroyed. Build a new one or restore.',repair:'🔧 Repair for {n} ◈',repairTitle:'Restore blocks (overclock resets)',repairPoor:'Not enough ◈ — rebuild from scratch'},
+  pal:{title:'Parts store · 8 types'},
+  burn:{title:'💀 Failure: chip burned',text:'All blocks destroyed. Build a new one or restore.',repair:'🔧 Repair for {n} ◈',repairTitle:'Restore blocks (overclock resets)',repairPoor:'Not enough ◈ — rebuild from scratch'},
   warn:{vram:'⚠ VRAM inactive: you need a memory controller.',cores:'Place cores to mine and test.',crit:'🔥 Critical heat! Stop the load or improve cooling.',hot:'🟠 Throttling −15%: chip is hot. Cooling or undervolt helps.'},
   chip:{power:'⚡ Power',cool:'❄ Cooling',coolNone:'not bought',coolOn:'on',coolOff:'off',mine:'⛏ Mining',test:'▶ Test',testRun:'⏹ Running',
     freq:'Clock',volt:'Voltage',base:'base',max:'max',limit:'limit',at:'at',undervolt:'0.85 V — undervolt',pll:'PLL+{n}',
@@ -97,31 +101,32 @@ en:{
     boostTitle:'Tensor blocks boost hashrate, ROP boosts FPS',spreadTitle:'Heat spreaders reduce total chip heat',hashTitle:'Hashrate = cores × eff.MHz × (1+BW×0.01) × 0.08 × (1+0.12×tensors)'},
   up:{max:'MAX',lvl:'Lv.'},
   cools:['None','Air','Heatsink','Liquid','Nitrogen'],
-  stats:{mined:'Mined',placed:'Blocks',burns:'Burns',repairs:'Repairs',time:'Uptime'},
+  stats:{mined:'Mined',placed:'Blocks',burns:'Failures',repairs:'Repairs',time:'Uptime'},
   test:{frame:'frame {ms} ms',frameNone:'frame —',actual:'actual {n} fps',stop:'⏹',stopTitle:'Stop the test',faces:'Faces',trails:'Trails',rot:'Spin',shot:'📷',shotTitle:'Save frame as PNG',
     facesTitle:'Translucent cube faces',trailsTitle:'Trails emphasize low FPS',rotTitle:'Rotation speed (visual only)',formulaTitle:'FPS is computed from chip parameters, not your real hardware',
     formula:'FPS = min(60, {c}×{f}MHz×({v}GB+{k}×0.1)×{K}×{m}) = {r}',throttled:' · throttling ×{k}',
-    ovBurn:'💀 Chip burned out. Repair it on the die.',ovPower:'Chip is off — test unavailable.',ovCores:'No cores — nothing to render with.',ovStop:'Test stopped. The cube spins at honest FPS from chip parameters.',ovMem:'0 FPS: no video memory. Add VRAM (+controller) or cache.',
-    actCrystal:'Go to die',actPower:'⚡ Power on & test',actStart:'▶ Start test',hudBit:'CT-100 · 1280×800 · 32-bit',hudStop:'— render stopped —',hudThr:'THROTTLED ×{k}'},
+    ovBurn:'💀 Chip burned out. Repair it at the assembly station.',ovPower:'Chip is off — test unavailable.',ovCores:'No cores — nothing to render with.',ovStop:'Test stopped. The cube spins at honest FPS from chip parameters.',ovMem:'0 FPS: no video memory. Add VRAM (+controller) or cache.',
+    actCrystal:'To assembly',actPower:'⚡ Power on & test',actStart:'▶ Start test',hudBit:'CT-100 · 1280×800 · 32-bit',hudStop:'— render stopped —',hudThr:'THROTTLED ×{k}'},
   task:{power:'Pwr',cool:'Cool',mine:'Mine',test:'Test',trayTitle:'Die temperature'},
-  sys:{title:'System',ok:'OK',reset:'New game…',resetArm:'Really reset everything?',
-    body:'<b>Chip Tycoon 98</b> · version 3.0<br>Chipmaker simulator: 8 block types, mining, overclocking and honest FPS.<br><br>Your chip: {cores} cores · {mhz} MHz · {nm} nm · {blocks} blocks<br>Mined: {mined} ◈ · burnouts: {burns}<br>Pure HTML/CSS/JS · no libraries<br>System resources: 98% free'},
-  off:{title:'⛏ Offline mining',text:'While you were away (<b>{time}</b>), the chip kept mining.',note:'Hashrate {hash} MH/s · rate {rate} ◈/MH·s',cap:'8-hour cap applied. ',ok:'Great'},
-  foot:{keys:'P power · M mining · T test · O cooling · D demolish · F screen · L lang · Esc cancel',saved:'💾 saved',note:'progress stored locally · v3.0 · no dependencies'},
-  toast:{welcome:'👋 Welcome to the fab! Power on, start mining — and watch the temperature.',
-    grant:'🏭 The fab issued a grant: 15 ◈. Build a new chip!',noMoneyRepair:'Not enough ◈ to repair. Build from scratch.',
-    repaired:'🔧 Chip restored! Overclock reset to base.',newDie:'🌱 New die laid down. Good luck, chipmaker!',
+  sys:{title:'Control cabinet',ok:'Acknowledge',reset:'New shift…',resetArm:'Really reset everything?',
+    body:'<b>CHIP TYCOON</b> · shop floor 7 · revision 5.0<br>Chipmaker simulator: 8 block types, mining, overclocking and honest FPS.<br><br>Your chip: {cores} cores · {mhz} MHz · {nm} nm · {blocks} blocks<br>Mined: {mined} ◈ · failures: {burns}<br>Pure HTML/CSS/JS · no libraries<br>Shop ventilation: nominal'},
+  off:{title:'⛏ Night shift',text:'While you were away (<b>{time}</b>), the shop kept mining.',note:'Hashrate {hash} MH/s · rate {rate} ◈/MH·s',cap:'8-hour cap applied. ',ok:'Acknowledge'},
+  foot:{keys:'P power · M mining · T test · O cooling · D demolish · F screen · L lang · Esc cancel',saved:'💾 log written',note:'shift data stored locally · rev. 5.0 · no dependencies'},
+  toast:{welcome:'👋 Shift started. Power on, start mining — and watch the temperature.',
+    land:'↻ The shop runs in landscape mode.',
+    grant:'🏭 The shop fund issued a grant: 15 ◈. Build a new chip!',noMoneyRepair:'Not enough ◈ to repair. Build from scratch.',
+    repaired:'🔧 Chip restored! Overclock reset to base.',newDie:'🌱 New die laid down. Good shift!',
     removed:'♻ {name} removed: +{n} ◈',noCores:'No cores — load stopped.',
     warm:'🟡 Warm: 70°C+. Throttling ahead.',hot:'🟠 Throttling: income and FPS −15%. Lower clock/voltage or improve cooling!',
     crit:'🔴 CRITICAL HEAT! 100°C burns the chip. Stop the load now!',burned:'💀 Chip burned at 100°C! All blocks destroyed.',
-    coolBought:'❄ Cooling purchased and enabled!',upgraded:'{icon} {name}: level {lvl}',ach:'🏆 Achievement “{name}”! +{n} ◈',
-    soundOn:'🔊 Sound on',soundOff:'🔇 Sound off',pseudoFs:'⛶ Maximized mode: this browser has no real fullscreen.',
-    noSave:'⚠ Saving unavailable — progress lasts until the tab closes.',corrupt:'Save corrupted — new game started.',
-    reset:'🏭 Fab reset. New game!',shot:'📷 Screenshot saved.',shotFail:'Could not save screenshot.',
+    coolBought:'❄ Cooling purchased and enabled!',upgraded:'{icon} {name}: level {lvl}',ach:'🏆 Award “{name}”! +{n} ◈',
+    soundOn:'🔊 Shop sound on',soundOff:'🔇 Shop sound off',pseudoFs:'⛶ Fullscreen unavailable — the shop is stretched landscape across the screen.',
+    noSave:'⚠ Log unavailable — data lasts until the tab closes.',corrupt:'Log corrupted — new shift started.',
+    reset:'🏭 Shop reset. New shift!',shot:'📷 Frame saved.',shotFail:'Could not save frame.',
     noMoneyBlock:'Not enough ◈ to buy the block.',occupied:'Cannot place a block here.',returned:'Occupied — block returned to its place.',
     noMoney:'Not enough ◈.',noMoneyUp:'Not enough ◈ for this upgrade.',coolFirst:'Buy cooling in Upgrades first.',
     powerFirst:'Turn on chip power first.',needCore:'You need at least one core.',burnedPower:'Chip burned — repair or build a new one.',
-    placeFirst:'Place blocks on the die first.',cleared:'♻ Die cleared: +{n} ◈',armed:'{name}: {desc}. Click the die to place · RMB/Esc — cancel',lang:'🌐 Language: English'},
+    placeFirst:'Place blocks on the die first.',cleared:'♻ Station cleared: +{n} ◈',armed:'{name}: {desc}. Click the die to place · RMB/Esc — cancel',lang:'🌐 Language: English'},
   tip:{price:'price {n} ◈',onDie:'on die: {n} pcs',del:'RMB — remove (+{n} ◈)',drag:'drag to move',palHint:'drag onto the die, or click and place with clicks',upMax:'MAX'},
   blocks:{
     core:{name:'Core',short:'Core',eff:'+1 core',desc:'+1 core',info:'A compute core — the main workforce. Multiplies both hashrate and FPS. More cores = more income and frames, but more heat.'},
@@ -135,11 +140,11 @@ en:{
   ups:{freq:{name:'Base clock',desc:'+50 MHz to base clock'},proc:{name:'Process node',desc:'Smaller node — cooler, faster',next:'−heat, +{n} MHz'},
     cool:{name:'Cooling',desc:'Heat dissipation under load'},volt:{name:'Voltage limit',desc:'Higher limit — more overclock (and heat)'},
     dCore:{name:'Core discount',desc:'−8% core block price'},dVram:{name:'VRAM discount',desc:'−8% VRAM block price'}},
-  achs:{power:{name:'First boot',desc:'Turn on power'},trick:{name:'Coin trickle',desc:'Income 1 ◈/s'},cool:{name:'Cold calculation',desc:'Buy cooling'},
+  achs:{power:{name:'First start',desc:'Turn on power'},trick:{name:'Coin trickle',desc:'Income 1 ◈/s'},cool:{name:'Cold calculation',desc:'Buy cooling'},
     core8:{name:'Multi-core',desc:'8 cores'},p14:{name:'Thin film',desc:'14 nm'},fps60:{name:'Full frame',desc:'60 FPS in test'},
     all8:{name:'Full set',desc:'All 8 block types'},tens6:{name:'Tensor farm',desc:'6 tensor units'},
-    core24:{name:'Silicon fab',desc:'24 cores'},h1k:{name:'Crypto farm',desc:'1000 MH/s'},p5:{name:'Five nanometers',desc:'5 nm'},
-    nitro:{name:'Nitrogen monster',desc:'Nitrogen cooling'},phnx:{name:'Phoenix',desc:'Repair a burned chip'},lesson:{name:'Thermodynamics lesson',desc:'First burnout'}}
+    core24:{name:'Silicon shop',desc:'24 cores'},h1k:{name:'Crypto farm',desc:'1000 MH/s'},p5:{name:'Five nanometers',desc:'5 nm'},
+    nitro:{name:'Nitrogen monster',desc:'Nitrogen cooling'},phnx:{name:'Phoenix',desc:'Repair a burned chip'},lesson:{name:'Thermodynamics lesson',desc:'First failure'}}
 }};
 function t(key,vars){
   const get=o=>key.split('.').reduce((a,k)=>a&&a[k],o);
@@ -154,14 +159,14 @@ const coolName=i=>I18N[state.lang].cools[i];
 const SAVE_KEY='chipTycoonSave';
 const GRID_W=12,GRID_H=8,FREQ_MIN=200;
 const K_HEAT=.28,K_COOL=5.5,K_HASH=.08,K_FPS=.0038,BASE_RATE=.01;
-const COL={navy:'#000080',teal:'#007a7a',amber:'#c8a028'};
+const COL={amber:'#e8b21f',cyan:'#4fb3bf',green:'#79c04a'};
 const PROCS=[{nm:28,freq:0},{nm:14,freq:100},{nm:7,freq:250},{nm:5,freq:450}];
 const COOLS=[{p:0},{p:1},{p:3},{p:9},{p:28}];
 const BLOCK_TYPES={
-  core:{label:'CORE',w:1,h:1,price:12,color:'#4a6fa5'},vram:{label:'VRAM',w:2,h:1,price:30,color:'#8a63a8'},
-  cache:{label:'L2',w:1,h:1,price:18,color:'#2f9e96'},mc:{label:'MC',w:1,h:2,price:22,color:'#d07a2a'},
-  tensor:{label:'TNS',w:1,h:1,price:40,color:'#c05a50'},rop:{label:'ROP',w:2,h:1,price:35,color:'#c8a028'},
-  spreader:{label:'HS',w:2,h:2,price:50,color:'#9aa3a8'},pll:{label:'PLL',w:1,h:1,price:45,color:'#7a9a3a'}
+  core:{label:'CORE',w:1,h:1,price:12,color:'#5b87a8'},vram:{label:'VRAM',w:2,h:1,price:30,color:'#9a7ab0'},
+  cache:{label:'L2',w:1,h:1,price:18,color:'#4fb3bf'},mc:{label:'MC',w:1,h:2,price:22,color:'#d9722a'},
+  tensor:{label:'TNS',w:1,h:1,price:40,color:'#c05a4a'},rop:{label:'ROP',w:2,h:1,price:35,color:'#d9a520'},
+  spreader:{label:'HS',w:2,h:2,price:50,color:'#9aa3a8'},pll:{label:'PLL',w:1,h:1,price:45,color:'#79a03a'}
 };
 const BLOCK_ORDER=['core','vram','cache','mc','tensor','rop','spreader','pll'];
 const ZONE_IDX={ok:0,warm:1,hot:2,crit:3,dead:4};
@@ -182,8 +187,20 @@ function defaultState(){
 let state=defaultState(),spec=null,fresh=true,storageOK=true,lastTick=performance.now(),prevZoneIdx=0;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const wideMQ=matchMedia('(min-width:1100px)'),coarseMQ=matchMedia('(pointer:coarse)');
+const coarseMQ=matchMedia('(pointer:coarse)');
 const lowPower=()=>coarseMQ.matches||innerWidth<760;
+
+/* ---- геометрия сцены: при повороте в ландшафт координаты пересчитываем ---- */
+const stageEl=$('stage');
+const rotated=()=>document.body.classList.contains('force-land');
+const vp=()=>rotated()?{w:innerHeight,h:innerWidth}:{w:innerWidth,h:innerHeight};
+function pt(e){return rotated()?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};}
+function srect(el){
+  const r=el.getBoundingClientRect();
+  if(!rotated())return{left:r.left,top:r.top,width:r.width,height:r.height,right:r.right,bottom:r.bottom};
+  const left=r.top,top=innerWidth-r.left-r.width,width=r.height,height=r.width;
+  return{left,top,width,height,right:left+width,bottom:top+height};
+}
 function fmt(n){if(!isFinite(n))n=0;if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e4)return(n/1e3).toFixed(1)+'K';if(n>=1e3)return(n/1e3).toFixed(2)+'K';if(n>=100)return n.toFixed(0);if(n>=10)return n.toFixed(1);return n.toFixed(2);}
 const fmtPrice=n=>Math.round(n).toLocaleString(state.lang==='ru'?'ru-RU':'en-US');
 function fmtDur(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=Math.floor(s%60),T=t('time');if(h>0)return h+T.h+' '+m+T.m;if(m>0)return m+T.m+' '+sec+T.s;return sec+T.s;}
@@ -194,6 +211,29 @@ const throttleK=x=>x<80?1:x<90?.85:.55;
 const zoneOf=x=>x<70?'ok':x<80?'warm':x<90?'hot':x<100?'crit':'dead';
 const coolActive=()=>state.power&&state.coolOn&&state.up.cool>0;
 const curRate=()=>BASE_RATE*(1+.18*Math.sin(state.rateT/40)+.07*Math.sin(state.rateT/9.7));
+
+/* ==================== ORIENTATION ==================== */
+function touchDevice(){return coarseMQ.matches||(navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<900);}
+function updateOrientation(){
+  const force=touchDevice()&&innerHeight>innerWidth;
+  const was=rotated();
+  document.body.classList.toggle('force-land',force);
+  if(force){
+    stageEl.style.left=innerWidth+'px';stageEl.style.top='0px';
+    stageEl.style.width=innerHeight+'px';stageEl.style.height=innerWidth+'px';
+  }else{
+    stageEl.style.left='';stageEl.style.top='';stageEl.style.width='';stageEl.style.height='';
+  }
+  if(force!==was){cancelDrag();hideTip();}
+  fx.resize();fitDie();fitCube();cubeDirty=true;
+  if(force&&!updateOrientation._hinted){updateOrientation._hinted=true;toast(t('rotate'),'info',5200);}
+  if(!force)updateOrientation._hinted=false;
+}
+async function lockLandscape(){
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}
+  updateOrientation();
+}
+function unlockOrientation(){try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}}
 
 /* ==================== ECONOMY ==================== */
 function computeSpec(){
@@ -257,8 +297,8 @@ function burnChip(){
   state.blocks=[];state.burned=true;state.power=false;state.load='none';
   state.freq=spec.baseFreq;state.volt=1;state.stats.burns++;
   renderBlocks();
-  const r=gridEl.getBoundingClientRect();
-  fx.burn(r.width>0&&r.left<innerWidth?r.left+r.width/2:innerWidth/2,r.height>0?r.top+r.height/2:120);
+  const r=srect(gridEl),v=vp();
+  fx.burn(r.width>0&&r.left<v.w?r.left+r.width/2:v.w/2,r.height>0?r.top+r.height/2:120);
   $('app').classList.remove('shake');void $('app').offsetWidth;$('app').classList.add('shake');
   const bf=$('burnFlash');bf.classList.remove('on');void bf.offsetWidth;bf.classList.add('on');
   AudioFX.play('burn');toast(t('toast.burned'),'danger',7000);save();
@@ -278,11 +318,11 @@ let pvCells=[],demolish=false,drag=null;
 function buildGrid(){const f=document.createDocumentFragment();for(let i=0;i<GRID_W*GRID_H;i++){const d=document.createElement('div');f.appendChild(d);pvCells.push(d);}previewLayer.appendChild(f);}
 function fitDie(){
   const wrap=dieBox.querySelector('.die-wrap');
-  const cw=dieBox.clientWidth-16,ch=dieBox.clientHeight-16;
+  const cw=dieBox.clientWidth-20,ch=dieBox.clientHeight-20;
   if(cw<40||ch<40)return;
   const w=Math.max(60,Math.min(cw,ch*1.5));
   gridEl.style.width=Math.round(w)+'px';gridEl.style.height=Math.round(w/1.5)+'px';
-  wrap.style.width=Math.round(w+14)+'px';
+  wrap.style.width=Math.round(w+18)+'px';
 }
 function overlaps(a,b){const A=BLOCK_TYPES[a.t],B=BLOCK_TYPES[b.t];return a.x<b.x+B.w&&a.x+A.w>b.x&&a.y<b.y+B.h&&a.y+A.h>b.y;}
 function canPlace(tt,x,y,ex){const b=BLOCK_TYPES[tt];if(x<0||y<0||x+b.w>GRID_W||y+b.h>GRID_H)return false;const p={t:tt,x,y};return!state.blocks.some(b=>b.id!==ex&&overlaps(p,b));}
@@ -306,7 +346,7 @@ function placeBlock(tt,x,y){
   state.balance-=price;state.blocks.push({id:state.nextId++,t:tt,x,y});state.stats.placed++;
   if(state.burned){state.burned=false;state.repair=null;state.temp=25;prevZoneIdx=0;toast(t('toast.newDie'),'success');}
   renderBlocks();computeSpec();
-  const r=gridEl.getBoundingClientRect(),bt=BLOCK_TYPES[tt];
+  const r=srect(gridEl),bt=BLOCK_TYPES[tt];
   fx.sparkAt(r.left+(x+bt.w/2)*r.width/GRID_W,r.top+(y+bt.h/2)*r.height/GRID_H,bt.color,7);
   AudioFX.play('place');save();return true;
 }
@@ -319,12 +359,12 @@ function removeBlock(id){
 }
 function autoStop(){if(state.load!=='none'&&spec.cores===0){state.load='none';toast(t('toast.noCores'),'warn');}}
 function startDrag(tt,fromId,e){
-  cancelDrag();hideTip();const bt=BLOCK_TYPES[tt];
-  drag={t:tt,w:bt.w,h:bt.h,fromId:fromId??null,armed:false,downX:e.clientX,downY:e.clientY,moved:false,over:false,ax:0,ay:0,lastX:e.clientX,lastY:e.clientY};
+  cancelDrag();hideTip();const bt=BLOCK_TYPES[tt],p=pt(e);
+  drag={t:tt,w:bt.w,h:bt.h,fromId:fromId??null,armed:false,downX:p.x,downY:p.y,moved:false,over:false,ax:0,ay:0,lastX:p.x,lastY:p.y};
   ghost.className='b-'+tt;ghost.id='dragGhost';ghost.querySelector('span').textContent=bt.label;ghost.style.display='flex';
   document.body.classList.add('dragging');
   if(fromId!=null){const el=blocksLayer.querySelector(`[data-id="${fromId}"]`);if(el)el.classList.add('lifting');}
-  moveGhost(e.clientX,e.clientY);
+  moveGhost(p.x,p.y);
 }
 function endDrag(){
   if(!drag)return;
@@ -337,7 +377,7 @@ function clearPreview(){for(const c of pvCells)if(c.className)c.className='';}
 function paintPreview(x,y,w,h,ok){clearPreview();for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++){const c=pvCells[(y+dy)*GRID_W+(x+dx)];if(c)c.className=ok?'pv-ok':'pv-bad';}}
 function moveGhost(px,py){
   if(!drag)return;drag.lastX=px;drag.lastY=py;
-  const r=gridEl.getBoundingClientRect(),over=r.width>0&&px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom,cw=r.width/GRID_W,ch=r.height/GRID_H;
+  const r=srect(gridEl),over=r.width>0&&px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom,cw=r.width/GRID_W,ch=r.height/GRID_H;
   if(over){
     const cx=Math.floor((px-r.left)/cw),cy=Math.floor((py-r.top)/ch);
     const ax=clamp(cx-Math.floor((drag.w-1)/2),0,GRID_W-drag.w),ay=clamp(cy-Math.floor((drag.h-1)/2),0,GRID_H-drag.h);
@@ -409,7 +449,7 @@ function buyUpgrade(id,e){
   if(id==='freq'||id==='proc'){computeSpec();state.freq=Math.max(state.freq,spec.baseFreq);}
   if(id==='cool'&&state.up.cool===1){state.coolOn=true;toast(t('toast.coolBought'),'success');}
   computeSpec();AudioFX.play('buy');
-  if(e)fx.sparkAt(e.clientX,e.clientY,COL.teal,10);
+  if(e){const p=pt(e);fx.sparkAt(p.x,p.y,COL.cyan,10);}
   toast(t('toast.upgraded',{icon:u.icon,name:UP(id).name,lvl:state.up[id]}),'success',2400);save();
 }
 const ACHIEVEMENTS=[
@@ -443,12 +483,12 @@ function achievementsCheck(){
     if(!state.ach[a.id]&&a.test()){
       state.ach[a.id]=true;state.balance+=a.reward;
       toast(t('toast.ach',{name:AH(a.id).name,n:a.reward}),'success',5000);AudioFX.play('ach');
-      const r=$('hBal').getBoundingClientRect();fx.sparkAt(r.left+r.width/2,r.top+r.height/2,COL.amber,12);save();
+      const r=srect($('hBal'));fx.sparkAt(r.left+r.width/2,r.top+r.height/2,COL.amber,12);save();
     }
   }
 }
 
-/* ==================== AUDIO ==================== */
+/* ==================== AUDIO: гул цеха ==================== */
 const AudioFX={
   ctx:null,master:null,n:{},last:{},
   ensure(){
@@ -473,8 +513,9 @@ const AudioFX={
         fanLfo.connect(fanLfoG);fanLfoG.connect(fanGain.gain);
         const whOsc=c.createOscillator();whOsc.type='sine';whOsc.frequency.value=2300;
         const whGain=c.createGain();whGain.gain.value=0;whOsc.connect(whGain);whGain.connect(this.master);
+        // вентиляция подвала — слышна всегда, едва
         const roomSrc=c.createBufferSource();roomSrc.buffer=nb;roomSrc.loop=true;
-        const roomLp=c.createBiquadFilter();roomLp.type='lowpass';roomLp.frequency.value=220;
+        const roomLp=c.createBiquadFilter();roomLp.type='lowpass';roomLp.frequency.value=180;
         const roomGain=c.createGain();roomGain.gain.value=0;roomSrc.connect(roomLp);roomLp.connect(roomGain);roomGain.connect(this.master);
         h50.start();h100.start();humLfo.start();fanSrc.start();fanLfo.start();whOsc.start();roomSrc.start();
         this.n={humGain,fanLp,fanGain,whOsc,whGain,roomGain};
@@ -487,7 +528,7 @@ const AudioFX={
     if(!this.ctx)return;const n=this.n;
     const on=state.power&&!state.burned&&!state.muted,load=on&&state.load!=='none',cool=on&&state.coolOn&&state.up.cool>0;
     const heat=clamp((state.temp-30)/70,0,1);
-    this.set(n.roomGain.gain,state.muted?0:.007,1.2);
+    this.set(n.roomGain.gain,state.muted?0:.009,1.2);
     this.set(n.humGain.gain,on?.05:0,.5);
     this.set(n.fanGain.gain,on?(.016+(cool?.05:0)+(load?.03:0)+heat*.05):0,.6);
     this.set(n.fanLp.frequency,350+heat*950+(cool?state.up.cool*130:0),.7);
@@ -514,19 +555,19 @@ const AudioFX={
   play(name){
     if(!this.ctx||state.muted)return;
     switch(name){
-      case 'click':this.tone(1000,900,.04,'square',.06);break;
-      case 'place':this.tone(340,420,.06,'triangle',.16);break;
-      case 'remove':this.tone(220,140,.09,'triangle',.14);break;
+      case 'click':this.tone(900,700,.04,'square',.06);break;
+      case 'place':this.tone(300,420,.06,'triangle',.16);this.noise(.05,1400,600,.06);break;
+      case 'remove':this.tone(220,130,.09,'triangle',.14);break;
       case 'buy':this.tone(523,523,.07,'triangle',.16);this.tone(784,784,.1,'triangle',.16,.07);break;
-      case 'power':this.tone(60,180,.5,'sawtooth',.1);this.noise(.9,200,900,.12);this.tone(392,392,.12,'triangle',.08,.1);this.tone(523,523,.16,'triangle',.08,.22);break;
-      case 'poweroff':this.tone(180,50,.4,'sawtooth',.09);break;
+      case 'power':this.tone(50,170,.55,'sawtooth',.11);this.noise(1,180,900,.13);this.tone(392,392,.12,'triangle',.07,.12);this.tone(523,523,.16,'triangle',.07,.26);break;
+      case 'poweroff':this.tone(170,45,.45,'sawtooth',.09);break;
       case 'test':this.tone(440,880,.18,'triangle',.14);break;
       case 'warn':this.tone(880,880,.09,'square',.1);this.tone(880,880,.09,'square',.1,.15);break;
       case 'crit':this.tone(1100,1100,.08,'square',.13);this.tone(1100,1100,.08,'square',.13,.12);this.tone(1100,1100,.08,'square',.13,.24);break;
       case 'burn':this.noise(.7,2600,280,.65);this.tone(120,30,.5,'sine',.5);break;
       case 'ach':this.tone(660,660,.09,'triangle',.15);this.tone(880,880,.09,'triangle',.15,.09);this.tone(1320,1320,.14,'triangle',.15,.18);break;
-      case 'error':this.tone(160,120,.13,'square',.1);break;
-      case 'relay':this.noise(.03,1800,900,.05);break;
+      case 'error':this.tone(150,110,.14,'square',.1);break;
+      case 'relay':this.noise(.035,2200,700,.055);break;
     }
   },
   setMuted(m){if(this.master)this.master.gain.value=m?0:.5;this.last={};}
@@ -535,22 +576,22 @@ const AudioFX={
 /* ==================== FX ==================== */
 const fx={
   cv:$('fx'),ctx:null,parts:[],had:false,
-  resize(){const d=Math.min(devicePixelRatio||1,lowPower()?1.25:1.5);this.cv.width=innerWidth*d;this.cv.height=innerHeight*d;this.ctx=this.cv.getContext('2d');this.ctx.setTransform(d,0,0,d,0,0);},
+  resize(){const v=vp(),d=Math.min(devicePixelRatio||1,lowPower()?1.25:1.5);this.cv.width=Math.round(v.w*d);this.cv.height=Math.round(v.h*d);this.cv.style.width=v.w+'px';this.cv.style.height=v.h+'px';this.ctx=this.cv.getContext('2d');this.ctx.setTransform(d,0,0,d,0,0);},
   burn(x,y){
-    for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,s=120+Math.random()*420;this.parts.push({k:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-160,g:700,life:.4+Math.random()*.9,max:1.3,c:['#ffd60a','#ff9500','#ff3b30','#fff'][i%4],r:1+Math.random()*2.2});}
+    for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,s=120+Math.random()*420;this.parts.push({k:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-160,g:700,life:.4+Math.random()*.9,max:1.3,c:['#ffd60a','#ff9500','#e04b3a','#fff3d6'][i%4],r:1+Math.random()*2.2});}
     for(let i=0;i<26;i++)this.parts.push({k:'m',x:x+(Math.random()-.5)*80,y:y+(Math.random()-.5)*40,vx:(Math.random()-.5)*50,vy:-40-Math.random()*60,g:0,life:1.6+Math.random()*1.6,max:3.2,r:8+Math.random()*14});
     if(this.parts.length>450)this.parts.splice(0,this.parts.length-450);
   },
   sparkAt(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=50+Math.random()*160;this.parts.push({k:'s',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,g:420,life:.3+Math.random()*.5,max:.8,c:color,r:1+Math.random()*1.6});}},
   step(dt){
-    if(!this.ctx)return;
-    if(!this.parts.length){if(this.had){this.ctx.clearRect(0,0,innerWidth,innerHeight);this.had=false;}return;}
-    this.had=true;const c=this.ctx;c.clearRect(0,0,innerWidth,innerHeight);
+    if(!this.ctx)return;const v=vp();
+    if(!this.parts.length){if(this.had){this.ctx.clearRect(0,0,v.w,v.h);this.had=false;}return;}
+    this.had=true;const c=this.ctx;c.clearRect(0,0,v.w,v.h);
     for(let i=this.parts.length-1;i>=0;i--){
       const p=this.parts[i];p.life-=dt;if(p.life<=0){this.parts.splice(i,1);continue;}
       p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=clamp(p.life/p.max,0,1);
       if(p.k==='s'){c.globalAlpha=a;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}
-      else{p.r+=16*dt;c.globalAlpha=a*.28;c.fillStyle='#9aa3a8';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}
+      else{p.r+=16*dt;c.globalAlpha=a*.26;c.fillStyle='#8a857c';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();}
     }
     c.globalAlpha=1;
   },
@@ -576,7 +617,7 @@ function sizeCube(){
   if(cubeCv.width!==Math.round(w*d)||cubeCv.height!==Math.round(h*d)){
     cubeCv.width=Math.round(w*d);cubeCv.height=Math.round(h*d);
     cubeCtx=cubeCv.getContext('2d',{alpha:false});cubeCtx.setTransform(d,0,0,d,0,0);
-    cubeCtx.fillStyle='#0a0f0c';cubeCtx.fillRect(0,0,w,h);cubeDirty=true;
+    cubeCtx.fillStyle='#0a0d0b';cubeCtx.fillRect(0,0,w,h);cubeDirty=true;
   }
   return true;
 }
@@ -589,25 +630,25 @@ const mixc=(a,b,x)=>`rgb(${Math.round(a[0]+(b[0]-a[0])*x)},${Math.round(a[1]+(b[
 function drawCube(dim){
   if(!cubeCtx)return;
   const w=cubeWrap.clientWidth,h=cubeWrap.clientHeight,c=cubeCtx,Q=lowPower()?.3:.5;
-  c.fillStyle=state.view.trails&&!dim?'rgba(10,15,12,0.45)':'#0a0f0c';c.fillRect(0,0,w,h);
-  c.strokeStyle='rgba(120,255,170,0.05)';c.lineWidth=1;c.beginPath();
+  c.fillStyle=state.view.trails&&!dim?'rgba(10,13,11,0.45)':'#0a0d0b';c.fillRect(0,0,w,h);
+  c.strokeStyle='rgba(232,178,31,0.05)';c.lineWidth=1;c.beginPath();
   for(let x=0;x<w;x+=28){c.moveTo(x,0);c.lineTo(x,h);}for(let y=0;y<h;y+=28){c.moveTo(0,y);c.lineTo(w,y);}c.stroke();
   const P=CV.map(v=>project(v,w,h)),base=dim?.35:1;
   if(state.view.faces){
     const faces=CF.map((f,i)=>({f,i,z:f.reduce((s,k)=>s+P[k].z,0)/4})).sort((a,b)=>b.z-a.z);
-    for(const{f,i}of faces){const n=clamp((1.8-f.reduce((s,k)=>s+P[k].z,0)/4)/3.6,0,1);c.globalAlpha=(.05+.12*n)*base;c.fillStyle=i%2?'#8a63a8':'#4a6fa5';c.beginPath();c.moveTo(P[f[0]].x,P[f[0]].y);for(let k=1;k<4;k++)c.lineTo(P[f[k]].x,P[f[k]].y);c.closePath();c.fill();}
+    for(const{f,i}of faces){const n=clamp((1.8-f.reduce((s,k)=>s+P[k].z,0)/4)/3.6,0,1);c.globalAlpha=(.05+.12*n)*base;c.fillStyle=i%2?'#9a7ab0':'#5b87a8';c.beginPath();c.moveTo(P[f[0]].x,P[f[0]].y);for(let k=1;k<4;k++)c.lineTo(P[f[k]].x,P[f[k]].y);c.closePath();c.fill();}
     c.globalAlpha=1;
   }
   const edges=CE.map(e=>({e,z:(P[e[0]].z+P[e[1]].z)/2})).sort((a,b)=>b.z-a.z);
-  for(const{e}of edges){const a=P[e[0]],b=P[e[1]],n=clamp((1.8-(a.z+b.z)/2)/3.6,0,1);c.globalAlpha=(.3+.7*n)*base;c.strokeStyle=mixc([60,110,90],[210,255,220],n);c.lineWidth=1+2.2*n;c.shadowColor='rgba(120,255,170,0.25)';c.shadowBlur=4*n*Q*base;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
+  for(const{e}of edges){const a=P[e[0]],b=P[e[1]],n=clamp((1.8-(a.z+b.z)/2)/3.6,0,1);c.globalAlpha=(.3+.7*n)*base;c.strokeStyle=mixc([80,105,95],[240,226,190],n);c.lineWidth=1+2.2*n;c.shadowColor='rgba(232,178,31,0.28)';c.shadowBlur=4*n*Q*base;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
   c.shadowBlur=0;
-  for(const p of P){c.globalAlpha=(.45+.55*p.n)*base;c.fillStyle='#e8ffe8';c.beginPath();c.arc(p.x,p.y,2+2.5*p.n,0,7);c.fill();}
-  c.globalAlpha=1;c.font='10px "Lucida Console",Consolas,monospace';c.fillStyle='rgba(160,255,190,0.85)';
+  for(const p of P){c.globalAlpha=(.45+.55*p.n)*base;c.fillStyle='#f2ead6';c.beginPath();c.arc(p.x,p.y,2+2.5*p.n,0,7);c.fill();}
+  c.globalAlpha=1;c.font='10px "Lucida Console",Consolas,monospace';c.fillStyle='rgba(200,190,160,0.85)';
   c.fillText(t('test.hudBit'),10,16);
   if(dim){c.textAlign='center';c.fillText(t('test.hudStop'),w/2,h-12);c.textAlign='left';}
   else{
     c.fillText(`FPS ${Math.round(spec.fps)} · ${state.freq} ${U('mhz')} · ${state.temp.toFixed(1)}°C`,10,h-10);
-    if(spec.k<1){c.fillStyle='#ffb060';c.textAlign='right';c.fillText(t('test.hudThr',{k:spec.k}),w-10,16);c.textAlign='left';}
+    if(spec.k<1){c.fillStyle='#e8963f';c.textAlign='right';c.fillText(t('test.hudThr',{k:spec.k}),w-10,16);c.textAlign='left';}
   }
 }
 
@@ -617,16 +658,24 @@ const isPseudoFs=()=>document.body.classList.contains('pseudo-fs');
 function syncFs(){
   const on=isRealFs()||isPseudoFs();document.body.classList.toggle('fs-on',on);
   const b=$('fsBtn');b.title=on?t('fsOut'):t('fsIn');b.setAttribute('aria-pressed',on);
-  fx.resize();fitDie();fitCube();cubeDirty=true;
+  updateOrientation();
 }
-function pseudoFs(){document.body.classList.add('pseudo-fs');syncFs();toast(t('toast.pseudoFs'),'info',3200);}
-function toggleFs(){
+function pseudoFs(){document.body.classList.add('pseudo-fs');lockLandscape();syncFs();toast(t('toast.pseudoFs'),'info',3400);}
+async function toggleFs(){
   AudioFX.ensure();
-  if(isRealFs()){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)ex.call(document);return;}
-  if(isPseudoFs()){document.body.classList.remove('pseudo-fs');syncFs();return;}
+  if(isRealFs()){
+    unlockOrientation();
+    const ex=document.exitFullscreen||document.webkitExitFullscreen;
+    try{if(ex)await ex.call(document);}catch(e){}
+    syncFs();return;
+  }
+  if(isPseudoFs()){document.body.classList.remove('pseudo-fs');unlockOrientation();syncFs();return;}
   const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(req){try{const p=req.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>pseudoFs());}catch(e){pseudoFs();}}
-  else pseudoFs();
+  if(req){
+    try{await req.call(el,{navigationUI:'hide'});await lockLandscape();}
+    catch(e){pseudoFs();return;}
+  }else pseudoFs();
+  syncFs();
 }
 
 /* ==================== SAVE ==================== */
@@ -695,7 +744,7 @@ function toast(msg,type='info',ttl=4200){
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),260);},ttl);
 }
 const tip=$('tip');let tipFor=null;
-function showTip(el,e){
+function showTip(el,p){
   if(drag)return;let html='';
   if(el.classList.contains('pal-item')){
     const tt=el.dataset.block,bt=BLOCK_TYPES[tt],bl=BL(tt);
@@ -706,15 +755,16 @@ function showTip(el,e){
     html=`<div class="tip-head"><i style="background:${bt.color}"></i><b>${bl.name}</b><span>${bt.w}×${bt.h}</span></div><p>${bl.info}</p><div class="tip-foot">${bl.eff} · ${t('tip.onDie',{n})}<br>${t('tip.del',{n:Math.floor(blockPrice(b.t)*.5)})} · ${t('tip.drag')}</div>`;
   }else if(el.classList.contains('up-card')){
     const u=UPGRADES.find(x=>x.id===el.dataset.up);if(!u)return;const lvl=state.up[u.id];
-    html=`<div class="tip-head"><i style="background:${COL.navy}"></i><b>${u.icon} ${UP(u.id).name}</b><span>${t('up.lvl')}${lvl}</span></div><p>${UP(u.id).desc}</p><div class="tip-foot">${u.now(lvl)}${lvl<u.max?' · '+fmtPrice(u.price(lvl))+' ◈':' · '+t('up.max')}</div>`;
+    html=`<div class="tip-head"><i style="background:${COL.amber}"></i><b>${u.icon} ${UP(u.id).name}</b><span>${t('up.lvl')}${lvl}</span></div><p>${UP(u.id).desc}</p><div class="tip-foot">${u.now(lvl)}${lvl<u.max?' · '+fmtPrice(u.price(lvl))+' ◈':' · '+t('up.max')}</div>`;
   }else return;
-  tip.innerHTML=html;tip.classList.add('show');tipFor=el;placeTip(e.clientX,e.clientY);
+  tip.innerHTML=html;tip.classList.add('show');tipFor=el;placeTip(p.x,p.y);
 }
 function hideTip(){if(tipFor){tip.classList.remove('show');tipFor=null;}}
 function placeTip(x,y){
-  const r=tip.getBoundingClientRect();let L=x+16,T=y+18;
-  if(L+r.width>innerWidth-8)L=x-r.width-14;
-  if(T+r.height>innerHeight-8)T=y-r.height-12;
+  const v=vp(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let L=x+16,T=y+18;
+  if(L+w>v.w-8)L=x-w-14;
+  if(T+h>v.h-8)T=y-h-12;
   tip.style.left=Math.max(8,L)+'px';tip.style.top=Math.max(8,T)+'px';
 }
 function applyWindows(){
@@ -729,16 +779,10 @@ function applyWindows(){
   requestAnimationFrame(()=>{fitDie();fitCube();});
 }
 function applyView(){
-  const wide=wideMQ.matches,tab=state.tab;
-  const dockTab=tab==='crystal'?state.dock:tab;
-  const showCrystal=wide||tab==='crystal';
-  $('win-die').classList.toggle('hidden',!showCrystal);
-  $('win-chip').classList.toggle('hidden',!showCrystal);
-  $('win-dock').classList.toggle('hidden',wide?false:tab==='crystal');
+  const dockTab=state.tab==='crystal'?state.dock:state.tab;
   for(const k of ['upgrades','test','awards'])$('dock-'+k).classList.toggle('hidden',k!==dockTab);
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.dtab').forEach(b=>b.classList.toggle('active',b.dataset.dock===dockTab));
-  document.querySelectorAll('.task-btn').forEach(b=>b.classList.toggle('active',b.dataset.task===tab));
+  document.querySelectorAll('.task-btn').forEach(b=>b.classList.toggle('active',b.dataset.task===state.tab));
   applyWindows();
 }
 function setTab(tab){
@@ -746,7 +790,8 @@ function setTab(tab){
   if(tab!=='crystal')state.dock=tab;
   if(tab==='crystal'){state.wins.die.closed=false;state.wins.die.min=false;state.wins.chip.closed=false;state.wins.chip.min=false;}
   else{state.wins.dock.closed=false;state.wins.dock.min=false;}
-  if(state.focus&&((state.focus==='dock'&&tab==='crystal'&&!wideMQ.matches)||((state.focus==='die'||state.focus==='chip')&&tab!=='crystal'&&!wideMQ.matches)))state.focus=null;
+  if(state.focus==='dock'&&tab==='crystal')state.focus=null;
+  if((state.focus==='die'||state.focus==='chip')&&tab!=='crystal')state.focus=null;
   cancelDrag();hideTip();applyView();
   if(tab==='test')cubeDirty=true;
 }
@@ -791,6 +836,8 @@ function updateUI(){
   const mining=state.power&&!state.burned&&state.load==='mine'&&spec.cores>0;
   const zone=state.burned?'dead':zoneOf(state.temp),per=state.lang==='ru'?'с':'s';
   document.body.dataset.zone=zone;
+  document.body.dataset.load=state.power&&!state.burned?state.load:'none';
+  document.body.dataset.power=state.power&&!state.burned?'1':'0';
   setText($('hBal'),fmt(state.balance));
   setText($('hHash'),fmt(mining?spec.hash:0));
   setText($('hInc'),(mining?'+'+fmt(spec.income):'0')+'/'+per);
@@ -831,10 +878,10 @@ function updateUI(){
   setText($('voltVal'),state.volt.toFixed(2)+' '+U('v'));
   setText($('voltMaxL'),t('chip.limit')+' '+spec.vMax.toFixed(2)+' '+U('v'));
   const span=Math.max(1,spec.maxFreq-FREQ_MIN),pB=clamp((spec.baseFreq-FREQ_MIN)/span*100,0,100),pV=clamp((state.freq-FREQ_MIN)/span*100,0,100);
-  const bg=`linear-gradient(90deg,#000080 0 ${Math.min(pB,pV)}%,#c05a00 ${Math.min(pB,pV)}% ${pV}%,#808080 ${pV}% 100%)`;
+  const bg=`linear-gradient(90deg,#4a6b2c 0 ${Math.min(pB,pV)}%,#a8571f ${Math.min(pB,pV)}% ${pV}%,#101214 ${pV}% 100%)`;
   if(fs.__bg!==bg){fs.__bg=bg;fs.style.background=bg;}
-  const vp=clamp((state.volt-.85)/Math.max(.01,spec.vMax-.85)*100,0,100);
-  const vbg=`linear-gradient(90deg,#000080 0 ${vp}%,#808080 ${vp}% 100%)`;
+  const vpct=clamp((state.volt-.85)/Math.max(.01,spec.vMax-.85)*100,0,100);
+  const vbg=`linear-gradient(90deg,#4a6b2c 0 ${vpct}%,#101214 ${vpct}% 100%)`;
   if(vs.__bg!==vbg){vs.__bg=vbg;vs.style.background=vbg;}
   setText($('sCores'),String(spec.cores));
   setText($('sFreq'),state.freq+'→'+Math.round(spec.effFreq)+(spec.k<1?'×'+spec.k:''));
@@ -911,14 +958,13 @@ function drawSpark(){
   c.clearRect(0,0,120,26);if(rateHist.length<2)return;
   const min=Math.min(...rateHist),max=Math.max(...rateHist),span=Math.max(1e-6,max-min);
   c.beginPath();rateHist.forEach((v,i)=>{const x=i/(rateHist.length-1)*118+1,y=23-((v-min)/span)*20;i?c.lineTo(x,y):c.moveTo(x,y);});
-  c.strokeStyle=COL.navy;c.lineWidth=1.4;c.stroke();
+  c.strokeStyle=COL.amber;c.lineWidth=1.4;c.stroke();
   c.lineTo(119,25);c.lineTo(1,25);c.closePath();
-  const g=c.createLinearGradient(0,0,0,26);g.addColorStop(0,'rgba(0,0,128,0.25)');g.addColorStop(1,'rgba(0,0,128,0)');c.fillStyle=g;c.fill();
+  const g=c.createLinearGradient(0,0,0,26);g.addColorStop(0,'rgba(232,178,31,0.28)');g.addColorStop(1,'rgba(232,178,31,0)');c.fillStyle=g;c.fill();
 }
 
 /* ==================== INPUT ==================== */
 function bindUI(){
-  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.tab);AudioFX.play('click');}));
   document.querySelectorAll('.dtab').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.dock);AudioFX.play('click');}));
   document.querySelectorAll('.task-btn').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.task);AudioFX.play('click');}));
   document.addEventListener('click',e=>{
@@ -929,10 +975,8 @@ function bindUI(){
       else if(act==='max'){state.focus=state.focus===id?null:id;w.min=false;w.closed=false;if(id==='dock'&&state.tab==='crystal')state.tab=state.dock;}
       else if(act==='close'){
         w.closed=true;if(state.focus===id)state.focus=null;
-        if(!wideMQ.matches){
-          if(id==='dock'&&state.tab!=='crystal')setTab('crystal');
-          else if(id!=='dock'&&state.tab==='crystal'){const other=['die','chip'].find(k=>!state.wins[k].closed);if(!other)setTab(state.dock);}
-        }
+        if(id==='dock'&&state.tab!=='crystal')state.tab='crystal';
+        else if(id!=='dock'&&state.tab==='crystal'&&!['die','chip'].some(k=>!state.wins[k].closed))state.tab=state.dock;
       }
       applyView();AudioFX.play('click');save();return;
     }
@@ -1007,8 +1051,8 @@ function bindUI(){
   $('offlineModal').addEventListener('click',e=>{if(e.target===$('offlineModal'))closeOff();});
   document.addEventListener('pointerover',e=>{
     if(e.pointerType==='touch'){hideTip();return;}
-    const m=e.target.closest('.pal-item,.block,.up-card');
-    if(m){if(m!==tipFor)showTip(m,e);else placeTip(e.clientX,e.clientY);}
+    const m=e.target.closest('.pal-item,.block,.up-card'),p=pt(e);
+    if(m){if(m!==tipFor)showTip(m,p);else placeTip(p.x,p.y);}
     else if(tipFor&&!(e.relatedTarget&&tipFor.contains(e.relatedTarget)))hideTip();
   });
   document.addEventListener('pointerout',e=>{if(tipFor&&(!e.relatedTarget||!tipFor.contains(e.relatedTarget)))hideTip();});
@@ -1038,12 +1082,13 @@ function bindUI(){
     }
   },{passive:false});
   document.addEventListener('pointermove',e=>{
-    if(tipFor&&!drag)placeTip(e.clientX,e.clientY);
+    const p=pt(e);
+    if(tipFor&&!drag)placeTip(p.x,p.y);
     if(!drag)return;
-    if(Math.abs(e.clientX-drag.downX)+Math.abs(e.clientY-drag.downY)>6)drag.moved=true;
-    moveGhost(e.clientX,e.clientY);
+    if(Math.abs(p.x-drag.downX)+Math.abs(p.y-drag.downY)>6)drag.moved=true;
+    moveGhost(p.x,p.y);
   });
-  document.addEventListener('pointerup',e=>{if(!drag||drag.armed)return;moveGhost(e.clientX,e.clientY);tryDrop();updateUI();});
+  document.addEventListener('pointerup',e=>{if(!drag||drag.armed)return;const p=pt(e);moveGhost(p.x,p.y);tryDrop();updateUI();});
   document.addEventListener('pointercancel',()=>cancelDrag());
   document.addEventListener('contextmenu',e=>{
     const bl=e.target.closest('.block');
@@ -1064,17 +1109,18 @@ function bindUI(){
         cancelDrag();hideTip();closeSys();
         if(demolish){demolish=false;updateUI();}
         if(state.focus){state.focus=null;applyView();}
-        if(isPseudoFs()){document.body.classList.remove('pseudo-fs');syncFs();}
+        if(isPseudoFs()){document.body.classList.remove('pseudo-fs');unlockOrientation();syncFs();}
         break;
     }
   });
-  window.addEventListener('resize',()=>{fx.resize();applyView();fitDie();fitCube();hideTip();});
-  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{fx.resize();fitDie();fitCube();});
+  const onResize=()=>{updateOrientation();applyView();hideTip();};
+  window.addEventListener('resize',onResize);
+  window.addEventListener('orientationchange',()=>setTimeout(onResize,120));
+  if(window.visualViewport)visualViewport.addEventListener('resize',onResize);
   if(window.ResizeObserver){
     const ro=new ResizeObserver(en=>{for(const x of en){if(x.target===dieBox)fitDie();else if(x.target===cubeBox)fitCube();}});
     ro.observe(dieBox);ro.observe(cubeBox);
   }
-  wideMQ.addEventListener('change',applyView);
   window.addEventListener('beforeunload',save);window.addEventListener('pagehide',save);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 }
@@ -1097,7 +1143,7 @@ function frame(now){
   let dt=(now-lastFrame)/1000;lastFrame=now;if(dt>.25)dt=.25;
   fx.step(dt);
   const dockTab=state.tab==='crystal'?state.dock:state.tab;
-  const visible=(wideMQ.matches||state.tab==='test')&&dockTab==='test'&&!state.wins.dock.closed&&!state.wins.dock.min;
+  const visible=dockTab==='test'&&!state.wins.dock.closed&&!state.wins.dock.min;
   const running=state.power&&!state.burned&&state.load==='test'&&spec.cores>0&&spec.fps>.05;
   if(visible&&sizeCube()){
     if(running){
@@ -1118,7 +1164,7 @@ function boot(){
   buildPalette();buildUpgrades();buildAchievements();bindUI();
   applyLang();renderBlocks();applyView();applyOffline();
   prevZoneIdx=ZONE_IDX[state.burned?'dead':zoneOf(state.temp)];
-  fx.resize();syncFs();fitDie();fitCube();updateUI();
+  updateOrientation();syncFs();updateUI();
   lastTick=performance.now();lastFrame=lastTick;
   setInterval(tick,100);setInterval(save,5000);requestAnimationFrame(frame);
   if(fresh)toast(t('toast.welcome'),'info',7000);
