@@ -1,7 +1,8 @@
 /* style.css — CHIP TYCOON
    Кристалл 16×10 слева · график и 3D-тест в центре · пульт справа.
    Компактная раскладка (body.compact): кристалл + вкладки Чип/Тест/Курс.
-   Плоские поверхности, тонкие линии, один акцент. */
+   body.die-max: пост сборки на весь экран, палитра — вертикальная колонка.
+   Снос блоков: корзина (перетаскивание), режим «Снос», ПКМ. Без крестиков. */
 
 :root{
   --bg:#121416; --win:#17191c; --fill:#1e2125; --fill-hi:#25292e; --line:#2a2e33;
@@ -75,6 +76,14 @@ body.fs-on #fsBtn .fs-in{display:none}
 body.fs-on #fsBtn .fs-out{display:block}
 body.fs-on #fsBtn{color:var(--accent)}
 
+/* кнопка разворота поста сборки — только на компактной раскладке */
+.die-max-btn{display:none}
+body.compact .die-max-btn{display:flex}
+.die-max-btn .dm-out{display:none}
+body.die-max .die-max-btn .dm-in{display:none}
+body.die-max .die-max-btn .dm-out{display:block}
+body.die-max .die-max-btn{color:var(--accent)}
+
 /* ---------- раскладка (десктоп) ---------- */
 .grid{flex:1;min-height:0;display:grid;gap:var(--g);padding:var(--g);
   grid-template-columns:minmax(340px,1.22fr) minmax(230px,.78fr) clamp(252px,22vw,308px)}
@@ -129,10 +138,6 @@ body[data-zone="crit"] .die{box-shadow:inset 0 0 0 1px var(--danger)}
 @keyframes pop{from{opacity:0}}
 .block span{font:600 clamp(7px,.8vw,11px) var(--mono);color:#fff;pointer-events:none}
 .b-cache span,.b-rop span,.b-spreader span,.b-pll span,.b-cooler span{color:#121416}
-.block .del{position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:var(--fill-hi);
-  color:var(--text);border:none;font:600 8px var(--ui);cursor:pointer;opacity:0;z-index:5;
-  display:flex;align-items:center;justify-content:center}
-.block:hover .del{opacity:1}
 .block:hover{filter:brightness(1.18);z-index:3}
 .block.lifting{opacity:.28}
 .b-core{background:var(--core)}.b-vram{background:var(--vram)}.b-cache{background:var(--cache)}.b-mc{background:var(--mc)}
@@ -140,8 +145,9 @@ body[data-zone="crit"] .die{box-shadow:inset 0 0 0 1px var(--danger)}
 .b-cooler{background:var(--cooler)}.b-vrm{background:var(--vrm)}
 .b-mc span,.b-cooler span{writing-mode:vertical-rl}
 .die.demolish .block{cursor:crosshair}
-.die.demolish .block:hover{box-shadow:0 0 0 1px var(--danger)}
-.die.demolish .block .del{opacity:1}
+.die.demolish .block::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(207,83,73,.22) 4px 8px)}
+.die.demolish .block:hover{box-shadow:0 0 0 1px var(--danger);filter:brightness(1.25)}
 #scorch{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s;
   display:flex;align-items:center;justify-content:center;background:rgba(8,9,10,.85);font-size:28px}
 .die.burned #scorch{opacity:1}
@@ -152,7 +158,8 @@ body[data-zone="crit"] .die{box-shadow:inset 0 0 0 1px var(--danger)}
 
 .pal-head{flex:none;display:flex;align-items:center;gap:4px}
 .pal-head .label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.palette{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pal-zone{position:relative;flex:none;min-width:0}
+.palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .pal-item{display:flex;align-items:center;gap:6px;background:var(--fill);padding:5px 6px;min-height:32px;
   cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   position:relative;overflow:hidden;transition:.12s}
@@ -169,6 +176,14 @@ body[data-zone="crit"] .die{box-shadow:inset 0 0 0 1px var(--danger)}
 .p-price{font:600 9px var(--mono);color:var(--accent);display:block;white-space:nowrap}
 .p-price s{color:var(--faint);font-weight:400;font-size:8px;margin-right:2px}
 .note{flex:none;font-size:10px;line-height:1.35;color:var(--dim);border-left:2px solid var(--warn);padding-left:7px}
+
+/* корзина: появляется поверх палитры, когда тащишь существующий блок */
+.trash{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(207,83,73,.14);border:1px dashed var(--danger);color:var(--danger);
+  font:600 10px var(--ui);letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.trash i{font-style:normal;font-size:14px}
+.trash.hot{background:rgba(207,83,73,.32);border-style:solid;color:#fff}
+.pal-zone.trashing .palette{opacity:.25;pointer-events:none}
 
 /* ---------- пульт ---------- */
 .gauge{flex:none}
@@ -373,7 +388,6 @@ body.compact .palette{gap:3px}
 body.compact .pal-item{min-height:30px;padding:4px 5px;gap:5px}
 body.compact .p-name{font-size:9px}
 body.compact .p-price{font-size:8.5px}
-body.compact .up-desc{display:none}
 body.compact .formula{display:none}
 body.compact .q{padding:3px 8px;height:26px}
 body.compact .q small{display:none}
@@ -413,9 +427,28 @@ body.tiny .p-price s{display:none}
 body.tiny .swatch i{width:6px;height:6px}
 body.tiny #toasts{top:40px;max-width:min(230px,44%)}
 
+/* ---------- пост сборки на весь экран (компакт) ---------- */
+body.compact.die-max .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.compact.die-max .side-tabs,
+body.compact.die-max .col-mid,
+body.compact.die-max .win-console{display:none}
+body.compact.die-max .col-left{grid-column:1;grid-row:1}
+body.compact.die-max .win-die{display:grid;gap:5px;
+  grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto}
+body.compact.die-max .win-title{grid-column:1/3;grid-row:1}
+body.compact.die-max .die-box{grid-column:1;grid-row:2}
+body.compact.die-max .pal-zone{grid-column:2;grid-row:2;width:84px;min-height:0;display:flex}
+body.compact.die-max .palette{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:3px;overflow-y:auto}
+body.compact.die-max .pal-item{flex:none;flex-direction:row;min-height:26px;padding:3px 5px;gap:5px;text-align:left}
+body.compact.die-max .p-info{flex:1;width:auto}
+body.compact.die-max .p-name{font-size:8.5px}
+body.compact.die-max .p-price{font-size:8px}
+body.compact.die-max .pal-head{grid-column:1/3;grid-row:3}
+body.compact.die-max .note{grid-column:1/3;grid-row:4}
+body.compact.die-max .trash{flex-direction:column;gap:4px;text-align:center;padding:6px}
+
 /* ---------- тач ---------- */
 @media (pointer:coarse){
-  .block .del{opacity:1;width:18px;height:18px;top:-7px;right:-7px;font-size:10px}
   .icon-btn{min-width:32px;height:30px}
   .btn{min-height:32px}
   .chk{min-height:32px}
