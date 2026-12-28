@@ -2,249 +2,243 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#121416">
 <title>CHIP TYCOON</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121416'/%3E%3Crect x='9' y='9' width='14' height='14' fill='none' stroke='%23d9a441' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-zone="ok" data-tab="chip">
+<body data-tab="chip" data-zone="ok" data-mode="shop">
 <div id="stage">
   <div id="app">
 
     <header class="top">
       <div class="brand">
-        <svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true">
-          <rect x="8" y="8" width="16" height="16" fill="none" stroke="#d9a441" stroke-width="2"/>
-          <rect x="14" y="14" width="4" height="4" fill="#d9a441"/>
-        </svg>
-        <b>CHIP TYCOON</b>
-        <span class="brand-sub" data-i18n="logoSmall"></span>
+        <b data-i18n="appTitle">CHIP TYCOON</b>
+        <span class="brand-sub" data-i18n="logoSmall">цех №7 · линия CT-100</span>
       </div>
-
+      <div class="mode-switch">
+        <button id="modeShopBtn" class="mode-btn on" data-i18n="mode.shop" data-i18n-title="mode.shopTitle">Цех</button>
+        <button id="modeLabBtn" class="mode-btn lab" data-i18n="mode.lab" data-i18n-title="mode.labTitle">Лаб</button>
+      </div>
       <div class="readouts">
-        <div class="ro ro-bal" data-i18n-title="statTitle.bal"><b id="hBal">0</b><small data-i18n="stat.bal"></small></div>
-        <div class="ro" data-i18n-title="statTitle.hash"><b id="hHash">0</b><small>MH/s</small></div>
-        <div class="ro" data-i18n-title="statTitle.inc"><b id="hInc">0</b><small data-i18n="stat.inc"></small></div>
-        <div class="ro ro-temp" data-i18n-title="statTitle.temp"><b id="hTemp">25.0°</b><small id="hZone"></small></div>
+        <div class="ro ro-bal" data-i18n-title="statTitle.bal"><b id="hBal">25</b><small data-i18n="stat.bal">баланс ◈</small></div>
+        <div class="ro ro-hash" data-i18n-title="statTitle.hash"><b id="hHash">0</b><small>MH/s</small></div>
+        <div class="ro ro-inc" data-i18n-title="statTitle.inc"><b id="hInc">0/с</b><small data-i18n="stat.inc">доход/с</small></div>
+        <div class="ro ro-temp" data-i18n-title="statTitle.temp"><b id="hTemp">25.0°</b><small id="hZone">норма</small></div>
       </div>
-
-      <div class="status st-off" id="hStatus"></div>
-
+      <div class="status st-off" id="hStatus">ВЫКЛ</div>
       <div class="actions">
-        <button id="sysBtn" class="icon-btn" data-i18n-title="sys.title" aria-label="System">⚙</button>
-        <button id="langBtn" class="icon-btn lang" data-i18n-title="langTitle" aria-label="Language">RU</button>
-        <button id="fsBtn" class="icon-btn" data-i18n-title="fsIn" aria-label="Fullscreen" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-            <path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
-            <path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2"/>
-          </svg>
-        </button>
-        <button id="muteBtn" class="icon-btn" data-i18n-title="muteOn" aria-label="Sound">🔊</button>
+        <button id="dieMaxBtn" class="icon-btn die-max-btn" aria-pressed="false"><span class="dm-in">⤢</span><span class="dm-out">⤡</span></button>
+        <button id="sysBtn" class="icon-btn" data-i18n-title="sys.title">⚙</button>
+        <button id="langBtn" class="icon-btn lang" data-i18n-title="langTitle">RU</button>
+        <button id="muteBtn" class="icon-btn">🔊</button>
+        <button id="fsBtn" class="icon-btn" aria-pressed="false"><span class="fs-in">⛶</span><span class="fs-out">✕</span></button>
       </div>
     </header>
 
-    <main class="grid" id="grid">
-
-      <!-- СЛЕВА · БОЛЬШОЙ КРИСТАЛЛ 16×10 -->
+    <div class="grid">
       <div class="col-left">
-        <section class="win win-die" id="win-die">
-          <h2 class="win-title">
-            <span data-i18n="win.die"></span><em id="dieNm">28 нм</em>
-            <button id="dieMaxBtn" class="icon-btn die-max-btn" data-i18n-title="die.max" aria-label="Assembly size" aria-pressed="false">
-              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-                <path class="dm-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>
-                <path class="dm-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2"/>
-              </svg>
-            </button>
-          </h2>
-
+        <section class="win win-die">
+          <div class="win-title"><span data-i18n="win.die">Пост сборки</span><em id="dieNm">28 нм</em></div>
           <div class="die-box" id="dieBox">
             <div class="die-frame">
-              <div id="die" class="die" data-i18n-title="die.gridTitle">
+              <div class="die" id="die" data-i18n-title="die.gridTitle">
                 <div id="blocksLayer"></div>
-                <div id="previewLayer" aria-hidden="true"></div>
-                <div id="scorch" aria-hidden="true">💀</div>
+                <div id="previewLayer"></div>
+                <div id="scorch">💀</div>
+                <div class="burn hidden" id="burnBanner">
+                  <b data-i18n="burn.title">Чип сгорел</b>
+                  <span data-i18n="burn.text">Блоки уничтожены. Соберите новый или восстановите прежний.</span>
+                  <button class="btn accent wide" id="repairBtn">Ремонт</button>
+                </div>
               </div>
             </div>
-            <div id="burnBanner" class="burn hidden">
-              <b data-i18n="burn.title"></b>
-              <span data-i18n="burn.text"></span>
-              <button id="repairBtn" class="btn accent"></button>
-            </div>
           </div>
-
+          <div id="labSizeRow">
+            <button class="lab-chip" data-size="s" data-i18n="lab.sizes.s">Малый</button>
+            <button class="lab-chip" data-size="m" data-i18n="lab.sizes.m">Средний</button>
+            <button class="lab-chip" data-size="l" data-i18n="lab.sizes.l">Большой</button>
+            <button class="lab-chip" data-size="g" data-i18n="lab.sizes.g">Гигант</button>
+          </div>
           <div class="pal-head">
-            <span class="label" data-i18n="pal.title"></span>
-            <button id="demolishBtn" class="tiny" data-i18n="die.demolish" data-i18n-title="die.demolishTitle"></button>
-            <button id="clearBtn" class="tiny" data-i18n="die.clear" data-i18n-title="die.clearTitle"></button>
+            <span class="label" data-i18n="pal.title">Блоки · 10 типов</span>
+            <button class="tiny" id="demolishBtn" data-i18n="die.demolish" data-i18n-title="die.demolishTitle">Снос</button>
+            <button class="tiny" id="clearBtn" data-i18n="die.clear" data-i18n-title="die.clearTitle">Очистить</button>
           </div>
           <div class="pal-zone" id="palZone">
-            <div id="palette" class="palette"></div>
-            <div id="trashZone" class="trash hidden"><i>🗑</i><b id="trashLbl"></b></div>
+            <div class="palette" id="palette"></div>
+            <div class="trash hidden" id="trashZone"><i>🗑</i><span id="trashLbl"></span></div>
           </div>
-          <div id="crystalWarn" class="note hidden"></div>
+          <div class="note hidden" id="crystalWarn"></div>
         </section>
       </div>
 
-      <!-- ВКЛАДКИ (видны только на компактной раскладке) -->
-      <nav class="side-tabs" id="sideTabs">
-        <button class="st-btn on" data-tab="chip"><span data-i18n="tab.chip"></span></button>
-        <button class="st-btn" data-tab="test"><span data-i18n="tab.test"></span></button>
-        <button class="st-btn" data-tab="chart"><span data-i18n="tab.chart"></span></button>
-      </nav>
+      <div class="side-tabs" id="sideTabs">
+        <button class="st-btn on" data-tab="chip" data-i18n="tab.chip">Чип</button>
+        <button class="st-btn" data-tab="test" data-i18n="tab.test">Тест</button>
+        <button class="st-btn" data-tab="chart" data-i18n="tab.chart">Курс</button>
+      </div>
 
-      <!-- ПОСЕРЕДИНЕ · ГРАФИК И ТЕСТ -->
       <div class="col-mid">
-
         <section class="win" id="win-chart">
-          <h2 class="win-title"><span data-i18n="win.chart"></span><em>SIC</em></h2>
-          <div class="chart-head">
-            <b id="rateVal">0.0100</b>
-            <span id="chartChg" class="chg">0.00%</span>
-            <span id="rateDir" class="dir">·</span>
-          </div>
-          <div class="chart-box" id="chartBox">
-            <canvas id="chartCanvas"></canvas>
-          </div>
-          <div id="chartInfo" class="chart-info"></div>
+          <div class="win-title"><span data-i18n="win.chart">Курс SiCoin</span><em>SIC</em></div>
+          <div class="chart-head"><b id="rateVal">0.0100</b><span class="chg" id="chartChg">0.00%</span><span class="dir" id="rateDir">·</span></div>
+          <div class="chart-box" id="chartBox"><canvas id="chartCanvas"></canvas></div>
+          <div class="chart-info" id="chartInfo"></div>
         </section>
-
         <section class="win" id="win-test">
-          <h2 class="win-title"><span data-i18n="win.test"></span></h2>
+          <div class="win-title"><span data-i18n="win.test">Тест куба</span><em>3D</em></div>
           <div class="test-head">
-            <div class="fps fps-red" id="fpsBox"><b id="fpsBig">—</b><small>FPS</small></div>
-            <div class="test-meta"><span id="fpsFrame"></span><span id="fpsReal"></span></div>
-            <button id="stopTestBtn" class="tiny" data-i18n="test.stop" data-i18n-title="test.stopTitle"></button>
+            <div class="fps fps-green" id="fpsBox"><b id="fpsBig">—</b><small>FPS</small></div>
+            <div class="test-meta"><span id="fpsFrame">кадр —</span><span id="fpsReal"></span></div>
+            <button class="tiny" id="stopTestBtn" data-i18n="test.stop" data-i18n-title="test.stopTitle">Стоп</button>
           </div>
           <div class="cube-box" id="cubeBox">
             <div class="cube-wrap" id="cubeWrap">
               <canvas id="cubeCanvas"></canvas>
-              <div id="cubeOverlay" class="cube-over">
+              <div class="cube-over hidden" id="cubeOverlay">
                 <div id="cubeMsg"></div>
-                <button id="cubeAction" class="btn accent"></button>
+                <button class="btn accent" id="cubeAction"></button>
               </div>
             </div>
           </div>
-          <div id="fpsFormula" class="formula" data-i18n-title="test.formulaTitle"></div>
+          <div class="formula" id="fpsFormula" data-i18n-title="test.formulaTitle"></div>
           <div class="test-ctl">
-            <label class="chk sm" data-i18n-title="test.facesTitle"><input type="checkbox" id="vFaces" checked><i></i><span data-i18n="test.faces"></span></label>
-            <label class="chk sm" data-i18n-title="test.trailsTitle"><input type="checkbox" id="vTrails"><i></i><span data-i18n="test.trails"></span></label>
-            <label class="spin" data-i18n-title="test.rotTitle"><span data-i18n="test.rot"></span><input type="range" id="vSpeed" min="0.2" max="3" step="0.1" value="1"><b id="vSpeedVal">×1.0</b></label>
-            <button id="shotBtn" class="tiny" data-i18n="test.shot" data-i18n-title="test.shotTitle"></button>
+            <label class="chk sm" data-i18n-title="test.facesTitle"><input type="checkbox" id="vFaces" checked><i></i><span data-i18n="test.faces">Грани</span></label>
+            <label class="chk sm" data-i18n-title="test.trailsTitle"><input type="checkbox" id="vTrails"><i></i><span data-i18n="test.trails">Шлейф</span></label>
+            <div class="spin" data-i18n-title="test.rotTitle"><span data-i18n="test.rot">Вращ.</span><input type="range" id="vSpeed" min="0.2" max="3" step="0.1" value="1"><b id="vSpeedVal">×1.0</b></div>
+            <button class="tiny" id="shotBtn" data-i18n="test.shot" data-i18n-title="test.shotTitle">Кадр</button>
           </div>
         </section>
-
       </div>
 
-      <!-- СПРАВА · ПУЛЬТ -->
-      <section class="win win-console" id="win-chip">
-        <h2 class="win-title"><span data-i18n="win.chip"></span></h2>
+      <section class="win win-console">
+        <div class="win-title"><span data-i18n="win.chip">Пульт чипа</span></div>
+
+        <div class="lab-panel" id="labPanel">
+          <span class="label lab-title" data-i18n="lab.title">Лаборатория</span>
+          <div class="lab-group">
+            <small data-i18n="lab.size">Размер кристалла</small>
+            <div class="lab-row" id="labSizeBtns">
+              <button class="lab-chip" data-size="s" data-i18n="lab.sizes.s">Малый</button>
+              <button class="lab-chip on" data-size="m" data-i18n="lab.sizes.m">Средний</button>
+              <button class="lab-chip" data-size="l" data-i18n="lab.sizes.l">Большой</button>
+              <button class="lab-chip" data-size="g" data-i18n="lab.sizes.g">Гигант</button>
+            </div>
+          </div>
+          <div class="lab-group">
+            <small data-i18n="lab.node">Техпроцесс</small>
+            <div class="lab-row" id="labNodeBtns">
+              <button class="lab-chip on" data-node="0">28 нм</button>
+              <button class="lab-chip" data-node="1">14 нм</button>
+              <button class="lab-chip" data-node="2">7 нм</button>
+              <button class="lab-chip" data-node="3">5 нм</button>
+            </div>
+          </div>
+          <div class="lab-hint" data-i18n="lab.hint"></div>
+        </div>
 
         <div class="gauge">
-          <div class="g-top"><b id="tempBig">25.0</b><span class="deg">°C</span><span id="tempZoneLabel" class="zone"></span></div>
+          <div class="g-top"><b id="tempBig">25.0</b><span class="deg">°C</span><span class="zone" id="tempZoneLabel">норма</span></div>
           <div class="g-bar"><i id="tempNeedle"></i></div>
           <div class="g-io">
-            <span data-i18n-title="chip.heatTitle"><small data-i18n="chip.heatShort"></small><b id="heatVal">—</b></span>
-            <span data-i18n-title="chip.dissTitle"><small data-i18n="chip.dissShort"></small><b id="dissVal">—</b></span>
+            <span data-i18n-title="chip.heatTitle"><small data-i18n="chip.heatShort">нагрев</small><b id="heatVal">—</b></span>
+            <span data-i18n-title="chip.dissTitle"><small data-i18n="chip.dissShort">отвод</small><b id="dissVal">0</b></span>
           </div>
         </div>
 
-        <label class="chk" data-i18n-title="chip.powerTitle"><input type="checkbox" id="powerTgl"><i></i><span data-i18n="chip.power"></span></label>
-        <label class="chk" data-i18n-title="chip.coolTitle"><input type="checkbox" id="coolTgl"><i></i><span><span data-i18n="chip.cool"></span><small id="coolState"></small></span></label>
+        <label class="chk" data-i18n-title="chip.powerTitle"><input type="checkbox" id="powerTgl"><i></i><span data-i18n="chip.power">Питание</span></label>
+        <label class="chk" data-i18n-title="chip.coolTitle"><input type="checkbox" id="coolTgl" checked><i></i><span><span data-i18n="chip.cool">Охлаждение</span><small id="coolState">включено</small></span></label>
 
         <div class="pair">
-          <button id="mineBtn" class="btn wide" data-i18n-title="chip.mineTitle"></button>
-          <button id="testBtn" class="btn wide" data-i18n-title="chip.testTitle"></button>
+          <button class="btn" id="mineBtn" data-i18n-title="chip.mineTitle">Майнинг</button>
+          <button class="btn" id="testBtn" data-i18n-title="chip.testTitle">Тест</button>
         </div>
 
         <div class="slider">
-          <div class="s-head"><label for="freqSlider" data-i18n="chip.freq"></label><b id="freqVal"></b></div>
+          <div class="s-head"><label for="freqSlider" data-i18n="chip.freq">Частота</label><b id="freqVal">500 МГц</b></div>
           <input type="range" id="freqSlider" min="200" max="500" step="10" value="500">
           <div class="s-foot"><span id="freqBase"></span><span id="freqMaxL"></span></div>
         </div>
-
         <div class="slider">
-          <div class="s-head"><label for="voltSlider" data-i18n="chip.volt"></label><b id="voltVal"></b></div>
-          <input type="range" id="voltSlider" min="0.85" max="1.00" step="0.01" value="1.00">
-          <div class="s-foot"><span data-i18n="chip.undervolt"></span><span id="voltMaxL"></span></div>
+          <div class="s-head"><label for="voltSlider" data-i18n="chip.volt">Напряжение</label><b id="voltVal">1.00 В</b></div>
+          <input type="range" id="voltSlider" min="0.85" max="1" step="0.01" value="1">
+          <div class="s-foot"><span data-i18n="chip.undervolt">0.85 В — андервольт</span><span id="voltMaxL"></span></div>
         </div>
 
         <div class="spec">
-          <div class="sp"><span data-i18n="spec.cores"></span><b id="sCores">0</b></div>
-          <div class="sp"><span data-i18n="spec.freq"></span><b id="sFreq">—</b></div>
-          <div class="sp"><span data-i18n="spec.volt"></span><b id="sVolt">—</b></div>
-          <div class="sp"><span data-i18n="spec.proc"></span><b id="sProc">—</b></div>
-          <div class="sp"><span data-i18n="spec.vram"></span><b id="sVram">—</b></div>
-          <div class="sp"><span data-i18n="spec.cache"></span><b id="sCache">—</b></div>
-          <div class="sp"><span data-i18n="spec.bw"></span><b id="sBw">—</b></div>
-          <div class="sp" data-i18n-title="spec.boostTitle"><span data-i18n="spec.boost"></span><b id="sBoost">—</b></div>
-          <div class="sp" data-i18n-title="spec.spreadTitle"><span data-i18n="spec.spread"></span><b id="sSpread">—</b></div>
-          <div class="sp"><span data-i18n="spec.cool"></span><b id="sCool">—</b></div>
-          <div class="sp"><span data-i18n="spec.tdp"></span><b id="sTdp">—</b></div>
-          <div class="sp" data-i18n-title="spec.hashTitle"><span data-i18n="spec.hash"></span><b id="sHash">—</b></div>
-          <div class="sp"><span data-i18n="spec.fps"></span><b id="sFps">—</b></div>
-          <div class="sp"><span data-i18n="spec.rate"></span><b id="sRate">—</b></div>
+          <div class="sp"><span data-i18n="spec.cores">Ядра</span><b id="sCores">0</b></div>
+          <div class="sp"><span data-i18n="spec.freq">Частота</span><b id="sFreq">0</b></div>
+          <div class="sp"><span data-i18n="spec.volt">Напр., В</span><b id="sVolt">1.00</b></div>
+          <div class="sp"><span data-i18n="spec.proc">Узел, нм</span><b id="sProc">28</b></div>
+          <div class="sp"><span data-i18n="spec.vram">VRAM, ГБ</span><b id="sVram">0/0</b></div>
+          <div class="sp"><span data-i18n="spec.cache">Кэш, МБ</span><b id="sCache">0</b></div>
+          <div class="sp"><span data-i18n="spec.bw">ПС, ГБ/с</span><b id="sBw">0</b></div>
+          <div class="sp" data-i18n-title="spec.boostTitle"><span data-i18n="spec.boost">Бусты %</span><b id="sBoost">+0/0</b></div>
+          <div class="sp" data-i18n-title="spec.spreadTitle"><span data-i18n="spec.spread">Растек. %</span><b id="sSpread">0</b></div>
+          <div class="sp"><span data-i18n="spec.cool">Охл.</span><b id="sCool">—</b></div>
+          <div class="sp"><span data-i18n="spec.tdp">TDP, Вт</span><b id="sTdp">0</b></div>
+          <div class="sp" data-i18n-title="spec.hashTitle"><span data-i18n="spec.hash">Хеш MH/s</span><b id="sHash">0</b></div>
+          <div class="sp"><span data-i18n="spec.fps">FPS</span><b id="sFps">0.0</b></div>
+          <div class="sp"><span data-i18n="spec.rate">Курс</span><b id="sRate">0.0100</b></div>
         </div>
 
         <div class="goal">
-          <div class="goal-line"><span class="label" data-i18n="goal.title"></span><b id="goalText">—</b></div>
+          <div class="goal-line"><span class="label" data-i18n="goal.title">Цель</span><b id="goalText"></b></div>
           <div class="goal-bar"><i id="goalBar"></i></div>
         </div>
-
         <div class="micro">
-          <span data-i18n-title="stats.mined"><b id="stMined">0</b>◈</span>
-          <span data-i18n-title="stats.burns"><b id="stBurns">0</b>✕</span>
-          <span data-i18n-title="stats.time"><b id="stTime">0</b></span>
+          <span><b id="stMined">0</b><span data-i18n="stats.mined">Добыто всего</span></span>
+          <span><b id="stBurns">0</b><span data-i18n="stats.burns">Аварий</span></span>
+          <span><b id="stTime">0с</b><span data-i18n="stats.time">В работе</span></span>
         </div>
       </section>
-
-    </main>
+    </div>
 
     <footer class="rail">
       <div class="quick">
-        <button id="qPower" class="q" data-i18n-title="chip.powerTitle">⚡<small data-i18n="task.power"></small></button>
-        <button id="qCool" class="q" data-i18n-title="chip.coolTitle">❄<small data-i18n="task.cool"></small></button>
-        <button id="qMine" class="q" data-i18n-title="chip.mineTitle">⛏<small data-i18n="task.mine"></small></button>
-        <button id="qTest" class="q" data-i18n-title="chip.testTitle">▶<small data-i18n="task.test"></small></button>
+        <button class="q" id="qPower" data-i18n-title="chip.powerTitle">⚡<small data-i18n="task.power">Пит.</small></button>
+        <button class="q" id="qCool" data-i18n-title="chip.coolTitle">❄<small data-i18n="task.cool">Охл.</small></button>
+        <button class="q" id="qMine" data-i18n-title="chip.mineTitle">⛏<small data-i18n="task.mine">Майн</small></button>
+        <button class="q" id="qTest" data-i18n-title="chip.testTitle">▶<small data-i18n="task.test">Тест</small></button>
       </div>
-      <span class="rail-keys" data-i18n="foot.keys"></span>
-      <span id="saveInd" class="rail-save" data-i18n="foot.saved"></span>
-      <span id="trayClock" class="rail-clock">00:00</span>
+      <div class="rail-keys" data-i18n="foot.keys"></div>
+      <div class="rail-save" id="saveInd" data-i18n="foot.saved">сохранено</div>
+      <div class="rail-clock" id="trayClock">00:00</div>
     </footer>
   </div>
 
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <div id="burnFlash" aria-hidden="true"></div>
-  <div id="rotHint" aria-hidden="true">↻ <b data-i18n="rotate"></b></div>
-  <div id="toasts" aria-live="polite"></div>
-  <div id="tip" role="tooltip" aria-hidden="true"></div>
+  <canvas id="fx"></canvas>
+  <div id="burnFlash"></div>
+  <div id="rotHint"><span>📱</span><span data-i18n="rotate">Поверните телефон горизонтально</span></div>
+  <div id="toasts"></div>
+  <div id="tip"></div>
+  <div id="dragGhost"><span></span><i></i></div>
 
-  <div id="offlineModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal hidden" id="sysModal">
     <div class="sheet">
-      <div class="sheet-head"><span data-i18n="off.title"></span><button class="icon-btn" id="offX" data-i18n-title="cap.close">✕</button></div>
+      <div class="sheet-head"><span data-i18n="sys.title">Система</span><button class="icon-btn" id="sysX">✕</button></div>
+      <div class="sheet-body">
+        <p id="sysBody"></p>
+        <div class="sheet-btns">
+          <button class="btn accent" id="sysOk" data-i18n="sys.ok">Принято</button>
+          <button class="btn" id="sysReset"><span id="sysResetLbl" data-i18n="sys.reset">Новая смена…</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="offlineModal">
+    <div class="sheet">
+      <div class="sheet-head"><span data-i18n="off.title">Ночная смена</span><button class="icon-btn" id="offX">✕</button></div>
       <div class="sheet-body">
         <div class="big-num" id="offAmount">+0 ◈</div>
         <p id="offText"></p>
         <p class="muted" id="offNote"></p>
-        <button id="offClose" class="btn accent" data-i18n="off.ok"></button>
+        <div class="sheet-btns"><button class="btn accent" id="offClose" data-i18n="off.ok">Принято</button></div>
       </div>
     </div>
   </div>
-
-  <div id="sysModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="sheet">
-      <div class="sheet-head"><span data-i18n="sys.title"></span><button class="icon-btn" id="sysX" data-i18n-title="cap.close">✕</button></div>
-      <div class="sheet-body">
-        <p id="sysBody"></p>
-        <div class="sheet-btns">
-          <button id="sysReset" class="btn"><span id="sysResetLbl" data-i18n="sys.reset"></span></button>
-          <button id="sysOk" class="btn accent" data-i18n="sys.ok"></button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="dragGhost" aria-hidden="true"><span></span><i></i></div>
 </div>
 <noscript><div class="noscript">JavaScript required / нужен включённый JavaScript.</div></noscript>
 <script src="script.js"></script>
